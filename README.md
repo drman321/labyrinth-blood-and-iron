@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.66
+# Labyrinth: Blood & Iron v0.67
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -18,5 +18,13 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
 
-## v0.66 changes
-Tablet portrait and landscape layout, larger tablet touch controls, installable app metadata and icons, offline app shell. The v0.65 gameplay, economy, combat stats and save key are unchanged.
+## v0.67 changes — creature bonding
+- Alchemist: scan a living creature, then tap it again and confirm Bond. Binding uses energy, is guaranteed, takes one turn, and is unlocked by persistent distinct scans. No weakening required.
+- Bond one normal creature at a time. Crawler (1 scan, 10 energy), venom spider (1, 14), quillback (1, 16), venom spitter (2, 14), Ironback beetle (3, 20), worker ant (3 shared ant scans, 18), soldier ant (4 shared ant scans, 24). Intelligence can reduce energy costs. All ants share research.
+- Bonded creatures gain 50% maximum HP and +2 attack damage. Their attack types, armor, and brood tier remain relevant. Venom creatures poison enemies; worker ants specialize in breaking nests.
+- Green-bordered companions and the companion bar offer Assist, Follow, healing, and release. Re-tap any scanned hostile to order a focused attack. Move through a companion using the direction controls; tap the creature to manage it. Your own companion won't block your scans or ranged fire.
+- Companions take damage, can die, and travel with you between floors. Heal with a tonic or at a safe camp. Companion kills count as player kills, including loot and XP. A bonded ant does not promote or hoard gear; wild ant promotion and the three original elite gear rewards per floor remain unchanged.
+- A companion is expedition-only. Bonding unlocks survive death, but pets do not return across expeditions.
+- v0.66 iPad and offline installation support is retained. Save key unchanged.
+
+Automated checks exercised scan/bond, species gates, companion attacks, follow, focus, damage, healing, death, stair travel, save/reload, wild ant promotion, original elite loot tokens, and Armorer HUD. Physical iPad playtesting is still recommended.
