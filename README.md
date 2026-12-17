@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.67
+# Labyrinth: Blood & Iron v0.68
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,16 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.68 changes — inventory, alchemy and rune stones
+- Pack is split into Potions, Rune stones, Devices, Equipment and Resources. Only carried consumables are displayed; categories show quantities. The Use menu shares the three consumable categories. Equipment lists all weapons, shields, body armor, helmets, gloves, boots and rings, including equipped items, requirements and equip actions. Resources displays carried gold, sheltered gold, minerals, ammunition, specimens and active Djinn boons.
+- Mossblood potion: heals 4 HP per turn for 8 turns, starting on the use turn. Amberhide potion: halves damage (rounded up) for 6 turns. Stillwater potion: cures poison and removes trap restraint; prevents new poison for 8 turns. Sparkroot potion: recovers 4 energy per turn for 8 turns. Existing healing tonics, antidotes and energy cells are unchanged. Timed effects don't stack with themselves; remaining durations are shown in the HUD and pack.
+- Rune of passage: blink to a safe visible empty tile within 5 steps, bypass creatures and escape restraint. Rune of anchoring: target a tile within 4 steps, stun eligible enemies in the 3×3 area for one action and root for four turns (not nests, boss or companions). Rune of surveying: reveal connected terrain within 14 walking steps without revealing enemies or loot. Rune of breach: open a visible cracked shortcut within four steps. Targeted items highlight valid tiles; cancel without consumption.
+- One of each new consumable is added to new floor loot, and the merchant offers a random potion and rune. New expeditions start with one Mossblood potion and one Rune of anchoring in addition to the existing loadout. Existing saved floors add the new loot once, on available unexplored reachable terrain, and update merchant stock without rerolling older purchases.
+- All carried gold, iron, copper, quartz and collected research specimens survive either death or extraction. Scan knowledge remains permanent. The old gold recovery upgrade is now Expedition purse, increasing the amount withdrawn at departure (100/150/200/300 G); every remaining coin stays in the shelter. Level, temporary attributes, consumables, companions and unpreserved equipment reset, with the existing Gear preservation upgrade unchanged.
+- v0.67 companion system and v0.66 tablet/PWA support retained. The save key is unchanged.
+
+Automated game-logic checks passed for category navigation, complete owned equipment listings, potion effects/durations, targeted runes and invalid/canceled targeting, loot and merchant distribution, save migration, resource retention, no double banking, level reset and gear preservation. Actual iPad/browser layout and gameplay balance still require playtesting; a browser executable was unavailable for rendered UI validation.
 
 ## v0.67 changes — creature bonding
 - Alchemist: scan a living creature, then tap it again and confirm Bond. Binding uses energy, is guaranteed, takes one turn, and is unlocked by persistent distinct scans. No weakening required.
