@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.68
+# Labyrinth: Blood & Iron v0.69
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,15 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.69 changes — stone throwing, automatic stairs, passable fixtures, grass cover
+- Throw stone replaces Interact on the main controls. Tap it, then choose a highlighted visible tile within five steps. Stones remain unlimited, activate mining fixtures and traps, and distract nearby creatures when they strike the floor. A direct hit on a hostile mobile creature provokes it for up to 16 turns, including normally passive elites and guardians; it prioritizes pursuing the thrower and attacks when in reach. Stones cause no direct damage, don't turn companions hostile, and cannot move stationary nests. The Broodmother remains in her arena. The keyboard shortcuts E and T also aim a stone.
+- Stepping onto stairs asks whether to descend, ascend, extract, or inspect the gateway. Cancel freely, then tap the tile under your character to reopen. Arrival on the new floor does not force a reverse-travel prompt. Rest camps similarly prompt on entry and adjacent NPCs can be tapped to trade (Enter also opens a location prompt or nearby merchant).
+- Lanterns, combustible deposits and support pillars are walkable, even in existing save files, and are activated by deliberately targeting them with a stone or applicable device. New lanterns are placed inside rooms. Walking, sprinting and auto-walking no longer treat intact fixtures as impassable. Armed traps, fire, pending blasts and collapsing supports remain dangerous.
+- Both brothers and mobile creatures, including companions, have a separate 50% dodge against direct attacks when standing in intact green or red grass. The normal accuracy/evasion and armor calculations still apply. Splash effects, explosions, poison, fire and traps are unaffected. Walking leaves grass intact; sprinting tramples it. Alchemist concealment and species grazing continue to work. Grass cover is shown in the HUD.
+- All existing potion, rune, companion, full-resource-recovery and iPad/PWA features retained. Save key unchanged.
+
+Automated game-logic tests passed for dedicated stone aim, provocation and combat, neutral/elite/guardian and companion behavior, passage through fixtures, stair/camp/extraction entry prompts, cancellation/reopening and round-trip floor travel, grass cover in player/rival/companion combat, sprint trampling, generated-floor fixture placement and legacy hazard tile migration. Physical iPad layout and playtesting remain recommended.
 
 ## v0.68 changes — inventory, alchemy and rune stones
 - Pack is split into Potions, Rune stones, Devices, Equipment and Resources. Only carried consumables are displayed; categories show quantities. The Use menu shares the three consumable categories. Equipment lists all weapons, shields, body armor, helmets, gloves, boots and rings, including equipped items, requirements and equip actions. Resources displays carried gold, sheltered gold, minerals, ammunition, specimens and active Djinn boons.
