@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.70
+# Labyrinth: Blood & Iron v0.71
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,12 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.71 changes — Alchemist stair prompts
+- Stepping onto the amber down stairs or resuming an expedition there opens the travel prompt. Tap your character to reopen it after choosing to stay. Waiting does not repeat the prompt. Arrival on a new floor still lets you move away without a reverse trip prompt.
+- Tapping stairs occupied by your bonded companion lets you swap places, even in Scan mode. The companion bar still opens its commands. A small arrow remains visible with a character or companion on a staircase.
+- If nearby danger interrupts automatic walking toward stairs, use the direction pad to take individual steps. Travel always requires confirmation.
+- Progress uses the same save key as before. To continue a stuck run, load v0.71 from your existing game address and choose Resume expedition.
 
 ## v0.70 changes — stair re-entry and class-specific grass cover
 - Location prompts now follow actual movement into stairs, the entrance, or an unused camp, rather than relying on a saved location latch. Closing the prompt, exploring, and returning always reopens the appropriate prompt. Staying on the tile does not repeatedly prompt, tapping the current tile reopens it, and traveling to another floor does not immediately prompt reverse travel.
