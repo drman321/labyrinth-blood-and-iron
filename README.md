@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.69
+# Labyrinth: Blood & Iron v0.70
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -18,7 +18,13 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
 
+## v0.70 changes — stair re-entry and class-specific grass cover
+- Location prompts now follow actual movement into stairs, the entrance, or an unused camp, rather than relying on a saved location latch. Closing the prompt, exploring, and returning always reopens the appropriate prompt. Staying on the tile does not repeatedly prompt, tapping the current tile reopens it, and traveling to another floor does not immediately prompt reverse travel.
+- The Armorer tramples grass on movement, including both sprint tiles, and never receives its cover bonus. An older saved Armorer standing on grass flattens it upon resuming. The Alchemist preserves grass while walking and sprinting and retains concealment and the 50% grass dodge. Mobile creatures and companions retain their 50% dodge on intact grass.
+- All other mechanics and the existing local save key are unchanged.
+
 ## v0.69 changes — stone throwing, automatic stairs, passable fixtures, grass cover
+(The stair and grass rules below have been superseded by v0.70.)
 - Throw stone replaces Interact on the main controls. Tap it, then choose a highlighted visible tile within five steps. Stones remain unlimited, activate mining fixtures and traps, and distract nearby creatures when they strike the floor. A direct hit on a hostile mobile creature provokes it for up to 16 turns, including normally passive elites and guardians; it prioritizes pursuing the thrower and attacks when in reach. Stones cause no direct damage, don't turn companions hostile, and cannot move stationary nests. The Broodmother remains in her arena. The keyboard shortcuts E and T also aim a stone.
 - Stepping onto stairs asks whether to descend, ascend, extract, or inspect the gateway. Cancel freely, then tap the tile under your character to reopen. Arrival on the new floor does not force a reverse-travel prompt. Rest camps similarly prompt on entry and adjacent NPCs can be tapped to trade (Enter also opens a location prompt or nearby merchant).
 - Lanterns, combustible deposits and support pillars are walkable, even in existing save files, and are activated by deliberately targeting them with a stone or applicable device. New lanterns are placed inside rooms. Walking, sprinting and auto-walking no longer treat intact fixtures as impassable. Armed traps, fire, pending blasts and collapsing supports remain dangerous.
