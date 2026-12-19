@@ -1,9 +1,9 @@
-// Labyrinth: Blood & Iron v0.79 — scoped offline shell.
+// Labyrinth: Blood & Iron v0.80 — scoped offline shell.
 // Per-project cache name prevents one GitHub Pages game from touching another project's caches.
 'use strict';
 const ROOT=self.registration.scope;
 const PREFIX='labyrinth-shell:'+ROOT+':';
-const CACHE=PREFIX+'v079';
+const CACHE=PREFIX+'v080';
 const SHELL=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'].map(p=>new URL(p,ROOT).href);
 const INDEX=SHELL[0], ASSETS=new Set(SHELL.slice(1));
 self.addEventListener('install',event=>event.waitUntil((async()=>{

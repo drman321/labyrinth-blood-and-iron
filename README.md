@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.79
+# Labyrinth: Blood & Iron v0.80
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,18 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.80 changes — The Goblin Legion
+
+For an existing v0.79 installation, export a backup at the shelter and replace index.html and sw.js together. Reopen the same URL online, check for v0.80 and resume. The save key and your previous Goblin formations setting carry over.
+
+After unlocking the Sunken City, turn on Goblin formations at the shelter to try the new tactics on floors 4–6. The setting starts off for new players. You can change it during a paused run.
+
+- Blue standards grant +2 attack damage to other goblins within three tiles and in sight, excluding the King. Watch for a gold dot. Multiple banners do not stack.
+- Paired guards can telegraph a bash against the player. The second red tile shows the landing spot. Move before impact or risk being shoved into a jaw trap, fire or venom. A successful block prevents displacement.
+- Crossbowmen can shoot past guards at two to five tiles. Move off the red target before the bolt fires on their next action.
+- Defeat the Commander, Archmage or King to break the blue line. Troops marked ! retreat for five turns, cancel pending attacks and stop contesting markets. A gremlin victory over the same leader also breaks morale.
+- Specialists replace some regular soldiers. They still count as goblins for research and Goblin’s Bane.
 
 ## v0.79 changes — Sunken City smithing and formation playtest
 
