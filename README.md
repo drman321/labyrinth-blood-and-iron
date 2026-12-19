@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.80
+# Labyrinth: Blood & Iron v0.81
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,12 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.81 — Gothic Mines
+
+If upgrading from v0.80, back up your save and replace index.html and sw.js together. The artwork is embedded. Open the existing game online and check for v0.81. Resume or start a Mines run to see the new artwork on floors 1–3.
+
+This first art pass covers terrain, lighting, stairs, minerals, grass, oil, lanterns, the Armorer, ants and spiders. The Armorer sprite depicts a fixed sword and shield. Use the pack to check actual equipment.
 
 ## v0.80 changes — The Goblin Legion
 
