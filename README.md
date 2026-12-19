@@ -1,4 +1,7 @@
-# Labyrinth: Blood & Iron v0.87
+# Labyrinth: Blood & Iron v0.88
+
+## New in v0.88
+The Ant Queen and Goblin King occupy 2×2 tiles. Floor 4 is Gremlin Shanty Town. Floor 5 features Goblin City, the Mage Academy and the Gremlin Potion Factory. Floor 6 is the Goblin Stronghold.
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
