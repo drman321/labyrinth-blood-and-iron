@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.82
+# Labyrinth: Blood & Iron v0.86
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -18,6 +18,34 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
 
+## v0.86 — Goblin formations
+
+Replace index.html and sw.js together. Goblin formations are active on all Sunken City floors, including resumed expeditions. Tap ? for the illustrated guide.
+
+## v0.85 — Sunken City
+
+Export a backup, then replace index.html and sw.js together in your v0.84 repository. Open the game online and check for v0.85. All artwork is embedded.
+
+- Tap ? for the illustrated guide. Scouts carry twin daggers. Guards carry spears and round shields. Mages have violet orbs. The Commander has a double axe, the Archmage a branching lightning staff and the King a golden mace.
+- A cyan border identifies guards in a shield wall.
+- New art covers shanties, waterways, bridges, market banners, locked gates, the beacon, trolls, gremlins, officers, silver and mythril. The weapon art shows existing roles and does not assign new attacks or drops.
+
+## v0.84 — Oil and fire
+
+Export your save, then replace index.html and sw.js together. Reopen the same URL online and check for v0.84.
+
+- Dark oil slicks connect across adjacent tiles. A shattered lantern can ignite the spill.
+- Bright flames and red borders show which tiles deal damage. Warning triangles stay visible over characters and loot on burning ground.
+- The tent with a small campfire marks a resting place. See the icon legend for oil and burning ground.
+
+## v0.83 — Crimson ferns and fractured stone
+
+Back up your save and replace index.html and sw.js together. Reopen the same URL online and check the v0.83 tag.
+
+- Creature names in new log entries and encounters omit individual IDs. The number by the health bar is the brood tier.
+- Crimson ferns replace red grass in new and saved runs. Crawlers eat the fronds. The Alchemist can use them for cover, and the Armorer tramples them.
+- Look for chips below a fine fracture for hidden rooms and caches. Paired fissures lead to a shortcut. The first mining strike marks the shortcut on the map.
+
 ## v0.82 — The Alchemist and the Gothic Mines
 
 Back up your save, then replace index.html and sw.js together in your v0.81 repository. All sprites are embedded. Reopen the same URL online and check the v0.82 tag before you resume.
@@ -36,9 +64,7 @@ This first art pass covers terrain, lighting, stairs, minerals, grass, oil, lant
 
 ## v0.80 changes — The Goblin Legion
 
-For an existing v0.79 installation, export a backup at the shelter and replace index.html and sw.js together. Reopen the same URL online, check for v0.80 and resume. The save key and your previous Goblin formations setting carry over.
-
-After unlocking the Sunken City, turn on Goblin formations at the shelter to try the new tactics on floors 4–6. The setting starts off for new players. You can change it during a paused run.
+For an existing v0.79 installation, export a backup at the shelter and replace index.html and sw.js together. Reopen the same URL online, check for v0.80 and resume. The save key carries over.
 
 - Blue standards grant +2 attack damage to other goblins within three tiles and in sight, excluding the King. Watch for a gold dot. Multiple banners do not stack.
 - Paired guards can telegraph a bash against the player. The second red tile shows the landing spot. Move before impact or risk being shoved into a jaw trap, fire or venom. A successful block prevents displacement.
@@ -62,9 +88,7 @@ From v0.78, export a save and update index.html and sw.js together. Resume in th
 | 12 | Mythril siege axe or pressure rifle | 12 mythril |
 | 24 | Goblin’s Bane, one-handed mythril sword | 24 mythril |
 
-### Optional Sunken City playtest
-
-After unlocking floor 4, switch Goblin formations on at the shelter. This starts off. You can use Save / menu to change it during an expedition.
+### Sunken City tactics
 
 - Paired blue guards take 30% less damage and a rear guard can thrust through the guard in front. Use stones to separate them.
 - Scouts spend a turn disarming adjacent traps when free to do so. One extra soldier can reinforce each wave, subject to existing population limits.
