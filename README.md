@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.71
+# Labyrinth: Blood & Iron v0.75
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,55 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.75 changes — The stair keys
+
+For an existing v0.74 installation, update index.html and sw.js together. Saves use the same key. Already generated floors in an earlier save retain their original stair routes. The changes apply when the game generates a new floor 4 or 5.
+
+- The down stairs are three tiles from the landing. Step onto the stairs for clues, then open Map for command posts A and B.
+- Floor 4 has a Goblin Commander and a Gremlin Foreman. Floor 5 has a Goblin Archmage and a Gremlin Potion Master.
+- One of each pair is randomly chosen to carry that floor’s key. The choice is saved. A carrier killed by another creature or a hazard still drops the key. The map marks the drop with a gold K.
+- Walk onto the key to collect it. It takes no pack space. The down stairs stay unlocked for that expedition. Up stairs and the direct-start shelter exit need no key.
+- The two leaders and the central vault troll hold the three elite gear drops. The two other trolls remain territorial and regenerate.
+- Goblin’s Bane works against both goblin leaders. Scanning the Archmage counts toward the mage recipe.
+
+## v0.74 changes — Goblin’s Bane and the Goblin King
+
+If you already installed v0.73, replace index.html and sw.js together. The save key is unchanged.
+
+- Defeat the Broodmother once to permanently unlock Floor 4 for both brothers. Choose a Floor 4 button under Sunken City when starting an expedition. You enter at level 5 with 8 points for Skills. Green stairs on your starting floor return to the shelter. A run that began in the mines can still go back to floor 3.
+- Older saves with a recorded victory or evidence of city exploration unlock the route automatically. If an older completed run lacks a victory record, use “Already defeated her in an older version?” when choosing an expedition and confirm your prior win.
+- Scan three different Goblin Mages as the Alchemist across any number of runs on floors 5 and 6. Mage scans still count toward shared goblin research. Only identifiable mage scans carry over from older saves.
+- Armorer → Crafting → Goblin’s Bane costs 30 iron, 6 copper and 6 quartz. One-handed sword, 10 base STR requirement, 24 damage and 8 penetration. Triple damage after armor against goblins, scouts, mages and their King. Equip from your next Armorer pack.
+- The Goblin King seals the floor 6 beacon. Step off red hammer tiles before the next turn. Defeat him to receive 100 gold and open the beacon. The sword is optional.
+
+## v0.73 changes — The Sunken City
+
+Defeat the Broodmother and take the floor 3 gateway. The Rope Market, Floodgate Row and The Drowned Crown occupy floors 4–6. Use the beacon at the end of floor 6 to return to the shelter or backtrack using the stairs. Existing v0.72 expeditions can continue. For an existing v0.72 Pages installation, only index.html and sw.js changed among the six app files.
+
+- Market flags show who holds each district. The factions fight without you and each floor has a limited pool of reinforcements.
+- Goblin scouts whistle and retreat toward groups of guards. Watch for lightning warnings from mages on floors 5 and 6.
+- Gremlins set traps, throw fire, acid and venom flasks, and trigger hazards when targets cluster together.
+- Regenerating trolls defend their chambers against intruders from either side.
+- Silver and gold weapons drop in the city. Each distinct Alchemist scan counts toward permanent Armorer recipes. Scouts, guards and mages share goblin research.
+
+| Weapon | Goblin scans | Gremlin scans |
+| --- | ---: | ---: |
+| Silver watch spear | 3 | 0 |
+| Silver spark pistol | 0 | 3 |
+| Gold siege axe | 7 | 4 |
+| Gold pressure rifle | 4 | 7 |
+
+At the shelter, use Armorer crafting to spend minerals and prepare one weapon for your next Armorer run. You still need the required stats to wield it.
+
+## v0.72 changes — two-way stair travel
+- Every stair landing offers a choice. Use the amber ↓ stairs to descend and the green ↑ stairs to ascend. Movement alone never changes floors.
+- After traveling, choose Stay on the new floor to explore, or use the return stairs immediately. Each trip needs its own confirmation. Closing the prompt keeps you on the current floor without spending a turn.
+- Tap your character to reopen the prompt. Walking away and back or resuming a save on either staircase opens it again. The floor 1 shelter exit and the final gateway keep their existing rules.
+- Updating from v0.71 requires only index.html and sw.js. The save key is unchanged.
+
+## Earlier releases
+The v0.72 stair rules replace the older landing behavior described below.
 
 ## v0.71 changes — Alchemist stair prompts
 - Stepping onto the amber down stairs or resuming an expedition there opens the travel prompt. Tap your character to reopen it after choosing to stay. Waiting does not repeat the prompt. Arrival on a new floor still lets you move away without a reverse trip prompt.
