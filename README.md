@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.75
+# Labyrinth: Blood & Iron v0.78
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,34 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.78 changes — Trapped bridges
+
+For v0.77 installations, replace index.html and sw.js together. Export your save before updating. Resume your existing expedition in the same browser.
+
+- About 60% of available bridge tiles on floors 4–6 start with armed jaw traps. Older saves receive traps once per city floor, leaving occupied tiles clear.
+- Gremlins ignore these traps. Players and goblins can trigger them. The base hit costs 8 HP and restrains a player for two turns before protection from equipment or boons.
+- Gremlins leave live traps as they march and when defeated. Look for red teeth even over gear and dropped keys. If the death tile is unavailable, a gremlin tries an adjacent tile.
+- Throw a stone at an unoccupied trap to disarm it. A second stone resets it. Bridge traps stay on the board. New traps left by marching and fallen gremlins expire after 20 turns.
+- Existing city combat, stair keys, commanders and the Goblin King remain in place.
+
+## v0.77 changes — Reinforcements in the Sunken City
+
+If you already installed v0.76, replace index.html and sw.js together. Export your save before updating. Use Resume expedition in the same browser. An existing Sunken City floor can resume fighting even if the previous version used up its reserves.
+
+- From turn 5, every four turns each active leader can send up to two recruits from the post and two through the market tunnels. Tunnel squads appear beyond sight near the current or neighboring district. The armies fight over the same flags.
+- Recruits have about 65% of normal health, direct damage and armor. They give reduced XP with diminishing rewards, carry no elite gear or keys, and cannot supply endless ammunition. Recruit traps expire.
+- The reinforcement limits are 40 per faction on floor 4, 45 on floor 5, and 50 on floor 6. The existing opening battle may start above these limits.
+- Defeat the Commander or Foreman on floor 4, or the Archmage or Potion Master on floor 5, to cut off that army. Survivors keep fighting. Key drops and the three elite gear rewards are unchanged. Older floors generated before the key system use their faction flags instead of missing leaders.
+- The Goblin King and a non-elite Gremlin Captain lead floor 6. The King assembles his column outside the throne market. The Captain's death stops gremlin squads. Defeating the King ends all new waves and opens the beacon.
+- Open Map to see each army's size and reinforcement status. The first three floors retain their original encounters.
+
+## v0.76 changes — Mobile tap feedback
+
+For an existing v0.75 installation, replace index.html and sw.js together. Export your save before updating. Use Resume expedition in the same browser to continue your current floor.
+
+- Suppress the browser tap highlight on the dungeon, map and movement controls. Button press feedback, keyboard focus and combat warnings remain visible.
+- If traders block the route to a key post, move a trader to a free tile in the same market when loading the floor. Keep the original carrier and floor layout.
 
 ## v0.75 changes — The stair keys
 
