@@ -1,4 +1,6 @@
-# Labyrinth: Blood & Iron v0.88
+# Labyrinth: Blood & Iron v0.89
+
+One hidden journal page per floor. Walk over the red seal and read it from Pack or the shelter. Both brothers share discoveries across runs.
 
 ## New in v0.88
 The Ant Queen and Goblin King occupy 2×2 tiles. Floor 4 is Gremlin Shanty Town. Floor 5 features Goblin City, the Mage Academy and the Gremlin Potion Factory. Floor 6 is the Goblin Stronghold.
