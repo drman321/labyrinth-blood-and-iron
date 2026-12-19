@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.81
+# Labyrinth: Blood & Iron v0.82
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,16 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.82 — The Alchemist and the Gothic Mines
+
+Back up your save, then replace index.html and sw.js together in your v0.81 repository. All sprites are embedded. Reopen the same URL online and check the v0.82 tag before you resume.
+
+- The Alchemist raises the glowing lens in scan mode. The Merchant and Djinn have new sprites.
+- Floors 1–3 use reinforced timber, violet cobwebs and crimson colony growth respectively.
+- All seven regular Mines creatures and the Broodmother have new sprites. Nest artwork varies by species.
+- New artwork covers gear, potions, runes, ammunition, treasure, ore, camps, hazards and field effects. Items share artwork by equipment type. Use the item details to compare stats.
+- The pack and research counters use the new icons. The full-floor map keeps its compact navigation symbols.
 
 ## v0.81 — Gothic Mines
 
