@@ -1,4 +1,4 @@
-# Labyrinth: Blood & Iron v0.86
+# Labyrinth: Blood & Iron v0.87
 
 ## GitHub Pages update
 1. Export a save from the shelter before installing the new home-screen app.
@@ -17,6 +17,15 @@ The local save key is unchanged. Browser and installed Home Screen app storage m
 
 ## Offline and releases
 Visit the deployed HTTPS site online at least once so the app shell is cached. Then the game can be reopened offline. The latest online visit refreshes the cached game; no mid-expedition reload is forced. Future releases should update the service worker cache version alongside index.html when the shell changes.
+
+## v0.87 — Gremlin thieves and board zoom
+
+From v0.86, export a backup in the shelter and replace index.html and sw.js together. Open the same URL online and check for v0.87. Existing floor 5 expeditions can encounter thieves on resume.
+
+- Pinch the playfield or tap Zoom below it to cycle through 1×, 1.5× and 2× on any floor. The camera follows your character. Zoom costs no turns and is saved. The explored map has its own controls.
+- Floor 5 thieves take one consumable or spare piece of gear at close range. Equipped and starting gear, ore, gold, research and keys are protected. Only one thief can carry stolen loot at a time.
+- Follow the gold outline. A fleeing thief pauses every third turn. Whoever kills it, the original item drops in a gold-bordered sack marked on Map. Check for a jaw trap before stepping onto the sack. If a stack is full the item waits on the floor.
+- Thieves replace some ordinary gremlins in the initial squads and reinforcement waves. Up to five can be active. After a theft there is an eight-turn cooldown.
 
 ## v0.86 — Goblin formations
 
