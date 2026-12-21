@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171c1e"><title>Labyrinth: Blood & Iron — v0.96</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171c1e"><title>Labyrinth: Blood & Iron — v0.97</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Labyrinth">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -175,7 +175,7 @@ main:has(#game:not(.hide))>.top{display:none}
 #game #quickSwap .caption92{text-overflow:ellipsis}
 #game #frame92{flex:none}
 </style></head><body><main>
-<div class="top"><h1>LABYRINTH: BLOOD &amp; IRON</h1><span class="tag">v0.96</span></div>
+<div class="top"><h1>LABYRINTH: BLOOD &amp; IRON</h1><span class="tag">v0.97</span></div>
 <section id="shelter" class="hide">
 <div class="camp90"><div class="row"><h2>Shelter</h2><strong class="gold" id="bank"></strong></div><span id="heading90"></span></div>
 <div class="actions90"><button class="primary" id="start">Enter the labyrinth</button><button class="primary hide" id="resume">Resume expedition</button><button id="journalHome">Journal</button></div>
@@ -258,7 +258,7 @@ const ELITE_COMBAT_MULTIPLIER=1.5, MONSTER_DIFFICULTY=1.2;
 // Health remains 20% higher; direct attack damage is restored to v0.62 (including existing elite bonuses).
 function enemyStats(e,difficulty=MONSTER_DIFFICULTY){
  const d=antNest(e)?{...defs.nest,name:defs[e.species].name+' nest',hp:antConfig(2,e.species).hp,armor:e.species==='soldier'?4:3}:defs[e.type],stage=e.type==='nest'?0:clamp(e.broodStage??0,0,broodStages.length-1),b=broodStages[stage],elite=!!(e.elite||e.miniboss)&&!e.boss,m=elite?ELITE_COMBAT_MULTIPLIER:e.recruit ? .65 : 1,rewards=elite?2:1;
- return {...d,name:e.commandTitle||(e.recruit?'Recruit ':'')+(e.tamed?'Bonded ':'')+(elite?'Elite ':'')+(e.guardian?'Guardian ':'')+(e.thief?'Gremlin Thief':specialty(e)==='banner'?'Goblin Standard Bearer':specialty(e)==='bow'?'Goblin Crossbowman':d.name),hp:e.station==='storm'?385:e.station==='still'?290:Math.round(Math.round(Math.round(d.hp*b.hp*m)*difficulty)*(e.tamed?1.5:1)),dmg:roundHP((d.dmg+b.dmg)*m)+(e.tamed?2:0),armor:Math.max(0,(e.station==="storm"?7:e.station==="still"?4:0)+roundHP((d.armor+b.armor)*m)-(e.corrosion>0?2:0)),xp:Math.round(d.xp*b.reward*rewards*(e.recruit ? .5 : 1)),gold:Math.round(d.gold*b.reward*rewards),level:d.level+stage};
+ return {...d,name:e.royal&&!e.boss?(e.type==="mage"?"Royal Battlemage":e.drill==="bow"?"Royal Crossbowman":"King’s Guard"):e.commandTitle||(e.recruit?'Recruit ':'')+(e.tamed?'Bonded ':'')+(elite?'Elite ':'')+(e.guardian?'Guardian ':'')+(e.thief?'Gremlin Thief':specialty(e)==='banner'?'Goblin Standard Bearer':specialty(e)==='bow'?'Goblin Crossbowman':d.name),hp:e.station==='storm'?385:e.station==='still'?290:Math.round(Math.round(Math.round(d.hp*b.hp*m)*difficulty)*(e.tamed?1.5:1)),dmg:roundHP((d.dmg+b.dmg)*m)+(e.tamed?2:0),armor:Math.max(0,(e.sentry&&!e.boss?(e.royal?3:2):0)+(e.station==="storm"?7:e.station==="still"?4:0)+roundHP((d.armor+b.armor)*m)-(e.corrosion>0?2:0)),xp:Math.round(d.xp*b.reward*rewards*(e.recruit ? .5 : 1)),gold:Math.round(d.gold*b.reward*rewards),level:d.level+stage};
 }
 // Weapon damage families interact with fixed species weaknesses and armor.
 const weapons={sword:{name:'Iron short sword',hits:1,damage:10,req:6,kind:'melee',pen:0,family:'slash',hands:1},dagger:{name:'Iron dagger',hits:1,damage:5,req:4,kind:'finesse',pen:0,family:'pierce',hands:1},claws:{name:'Iron claws',hits:2,damage:4,req:4,kind:'finesse',pen:0,family:'slash',hands:1},hammer:{name:'Mining hammer',hits:1,damage:26,req:10,kind:'melee',pen:3,family:'crush',hands:2},pistol:{name:'Pistol',hits:2,damage:6,req:4,kind:'ranged',pen:0,range:2,ammo:'bullets',family:'pierce',hands:1},bow:{name:'Hunting bow',hits:1,damage:16,req:6,kind:'ranged',pen:0,range:2,ammo:'arrows',family:'pierce',hands:2},rifle:{name:'Rifle',hits:1,damage:26,req:9,kind:'ranged',pen:2,range:2,ammo:'bullets',family:'pierce',hands:2},mace:{name:'Iron mace',hits:1,damage:8,req:5,kind:'melee',pen:2,family:'crush',hands:1},axe:{name:'Iron battle axe',hits:1,damage:19,req:8,kind:'melee',pen:0,family:'slash',hands:2},spear:{name:'Iron spear',hits:1,damage:18,req:7,kind:'melee',pen:1,family:'pierce',hands:2},steelDagger:{name:'Steel dagger',hits:1,damage:7,req:7,kind:'finesse',pen:1,family:'pierce',hands:1},steelSword:{name:'Steel longsword',hits:1,damage:24,req:10,kind:'melee',pen:1,family:'slash',hands:2},longsword:{name:'Iron longsword',hits:1,damage:20,req:8,kind:'melee',pen:0,family:'slash',hands:2}};
@@ -611,7 +611,125 @@ function paintKeyMap(cc,size){
  if(lock.drop)mark(lock.drop,'K','#ffda59');
  cc.restore();
 }
+function keep97(p){
+ W=NEW_W;H=NEW_H;
+ const floor=6,map=Array.from({length:H},()=>Array(W).fill('#')),rooms=[],bridges={},huts={},water={},entrance=pos(38,3),stairs=pos(38,54);
+ g={floor,chapterFloors:6,city:true,bridges,huts,water,map,rooms,entrance,stairs,p,turn:0,kills:0,mined:0,found:false,log:[],nestSerial:1,enemies:[],loot:[],hazards:[],fields:[],camps:[],npcs:[],shortcuts:[],secrets:[],hidden:{},grass:{},oreTypes:{},seen:Array(W*H).fill(false),visible:[],floorSamples:{},floorSampleComplete:true,reproductionRevision:60,monsterDifficultyRevision:63,balanceRevision:12,economyRevision:24,arcaneLootRevision:68,flags:[],};
+ Object.assign(g,{keep:true,captainPosted:true,drillsReady:true});Object.assign(p,entrance);
+ function cut(x,y,w,h){for(let j=y;j<y+h;j++)map[j].fill('.',x,x+w)}
+ function room(x,y,w,h){rooms.push({x,y,w,h,theme:'post'});cut(x,y,w,h)}
+ function post(x,y,i,role,elite=false){
+  const e=cityUnit(role==='mage'?'mage':'goblin',pos(x,y),i,elite);
+  e.sentry=true;e.royal=i===8;if(role==='bow'||role==='banner')e.drill=role;
+  e.hp=enemyStats(e).hp;
+ }
+ for(let i=0;i<4;i++){
+  const y=2+i*9,s=i%2?1:-1;
+  room(30,y,17,7);room(s<0?21:49,y+1,7,5);
+  cut(s<0?28:47,y+3,2,1);cut(36+s*2,y+7,5,2);
+  for(const dx of [-6,-5,-4,4,5,6])map[y+6][38+dx]='#';
+  for(const dx of [-3,-2,2,3])post(38+dx,y+5,i*2,Math.abs(dx)===3?'bow':'shield',dx===2&&i===2);
+  post(38+s*5,y+3,i*2,i%2?'mage':'banner');
+  const x=38+s*14;
+  g.loot.push({...pos(x,y+2),item:['silverSpear','silverPistol','goldAxe','goldRifle'][i]}, {...pos(x+s,y+3),gold:rand(12,26),silver:6,mythril:2,ammo:{bullets:16}}, {...pos(x,y+4),item:'tonic'}, {...pos(38-s*7,y+2),item:'tonic'}, {...pos(x-s,y+2),item:i%2?'bomb':'cell'});
+  if(i%2)g.camps.push({...pos(x,y+3),used:false});
+ }
+ room(25,38,27,17);
+ for(const x of [29,46])for(const y of [40,46,51])cutPillar(x,y);
+ function cutPillar(x,y){for(const j of [y,y+1])map[j].fill('#',x,x+2)}
+ for(const dx of [-5,-3,3,5])post(38+dx,49,8,'shield',Math.abs(dx)===3);
+ for(const x of [32,44])post(x,46,8,x===32?'bow':'mage');
+ const home=pos(37,49),king={...home,home,id:g.nestSerial++,type:'king',boss:true,royal:true,sentry:true,squad:8,room:rooms[8],broodStage:0};
+ king.hp=enemyStats(king).hp;g.enemies.push(king);
+ if(!foundLeaf(6))g.leaf=pos(38,41);
+ initExploration(g);return g;
+}
+function watch97(e,all){
+ if(!e.sentry||e.alert)return false;
+ if(e.hp<enemyStats(e).hp||e.stoneThreatUntil>g.turn||all.some(t=>t.hp>0&&citySide(t)!=='goblin'&&dist(e,t)<=(t.y>e.y?7:2)&&los(e,t))){
+  for(const a of all)if(a.sentry&&a.squad===e.squad)a.alert=true;
+  cityLog(e,e.royal?'The King turns from the battered gate.':'The sentries wheel around!');
+  return false;
+ }
+ return true;
+}
+function scars97(a,b,size){
+ ctx.save();ctx.translate(a,b);ctx.scale(size/64,size/64);
+ for(const [x,y] of [[10,27],[39,38],[24,47],[34,22],[45,25]]){
+  for(let i=0;i<9;i++){
+   rect(x+i,y-(i>>1),1,1+(i*7+x)%5,i%3?'#760e1c':'#ab2630');
+   if(i%4===1)rect(x+i,y+6-i,1,2,'#831021')
+  }
+ }
+ ctx.restore()
+}
+const backs97=new Map();
+function back97(e,a,b,size){
+ ctx.save();ctx.translate(a,b);ctx.scale(size/64,size/64);
+ const king=e.boss,helm=e.type==='mage',trim=e.royal?'#ce9135':'#8097ba';
+ const id=king?'king':helm?'mage':trim;
+ if(backs97.has(id)){ctx.drawImage(backs97.get(id),0,0);ctx.restore();return}
+ const sprite=typeof OffscreenCanvas==='function'?new OffscreenCanvas(64,64):null,brush=sprite?.getContext('2d');
+ const row=(x,y,w,c)=>{if(brush){brush.fillStyle=c;brush.fillRect(x,y,w,1)}else rect(x,y,w,1,c)};
+ for(let j=0;j<34;j++){
+  const w=10+Math.floor(j*.24)+Math.round(2*Math.sin(j*.32));
+  for(let i=-w;i<=w;i++){
+   const fold=Math.sin(i*7/w+j*.04)*.5+Math.cos(i*14/w)*.22;
+   let v=Math.round(5+fold*3-Math.abs(i)*.16+(j%3)*.25);
+   let color=['#0d0c24','#10102e','#10143a','#141947','#192257','#1c2a71','#233884','#31489d','#415dba','#5771bf'][Math.max(0,Math.min(9,v))];
+   if(Math.abs(i)===w||j===33)color='#100c16';
+   else if(Math.abs(i)===w-1||j===31)color=trim;
+   row(32+i,19+j+Math.round(1.5*Math.cos(i*.45)),1,color)
+  }
+ }
+ for(let j=0;j<9;j++){const w=j<=4?j:8-j;row(32-w,28+j,w*2+1,'#714522');row(32-w,28+j,w+1,'#e2b74f')}
+ for(let j=0;j<12;j++){
+  const w=king?Math.min(10,8+Math.floor(j/2)):Math.min(12,9+j);
+  const y=(king?11:10)+j;
+  for(let i=-w;i<=w;i++){
+   let c=['#171526','#242337','#34374c','#444f6c','#69758b','#9ea5ac'][Math.max(0,Math.min(5,Math.floor(3+1.4*Math.cos(i*.35)+Math.sin(i*j)*.6-j*.14)))];
+   if(helm)c=i<-4?'#322150':'#201535';
+   if(Math.abs(i)===w||j===11)c='#130f18';else if(j===9||king&&j===0)c=trim;
+   row(32+i,y,1,c)
+  }
+ }
+ if(brush){backs97.set(id,sprite);ctx.drawImage(sprite,0,0)}
+ ctx.restore()
+}
+function siege97(a,b,x,y,wall){
+ if(wall){
+  if(y===55&&Math.abs(x-38)<=2){
+   for(let i=0;i<32;i+=8){rect(a+i,b,8,32,'#1c141b');rect(a+i+1,b,6,32,'#573832')}
+   for(const j of [4,21]){rect(a,b+j,32,6,'#181722');rect(a,b+j,32,2,'#87756a');rect(a+6,b+j+2,2,2,'#ded2ab')}
+  }else if(y<=35&&y%9===8&&Math.abs(x-38)>=4&&Math.abs(x-38)<=6){
+   for(const u of [6,16,26]){rect(a+u-2,b+4,4,18,'#704b34');rect(a+u,b+5,1,16,'#cf9561');
+    for(let j=0;j<5;j++){rect(a+u-4+j,b+20+j*2,9-j*2,2,'#525a79');rect(a+u,b+20+j*2,5-j,2,'#c9cfdd')}}
+   rect(a,b+8,32,5,'#262432');rect(a,b+8,32,1,'#958275')
+  }
+  return
+ }
+ if(y<40)return;
+ let n=(Math.imul(x,317)^Math.imul(y,1171))>>>0;
+ const rand97=m=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return (n>>>8)%m};
+ if(rand97(19)>y-39)return;
+ const u=9+rand97(14),v=10+rand97(12);
+ for(let j=0;j<28;j++){
+  const spread=j<18?12:26;
+  rect(a+u+rand97(spread)-spread/2,b+v+rand97(spread)-spread/2,j<18?7:2,j<18?4:2,j%3?'#4a0a19bb':'#911c27ba')
+ }
+ if(rand97(6)===0&&cityReady){
+  ctx.save();ctx.translate(a+16,b+16);ctx.rotate(1.3+rand97(5)*.15);ctx.globalAlpha=.64;citySprite(1,-14,-10,24);ctx.restore();
+  rect(a+8,b+19,14,3,'#641122cc')
+ }else if(rand97(9)===0){
+  for(const [dx,dy] of [[6,12],[12,9],[18,14]]){
+    rect(a+dx,b+dy,6,5,'#11252a');rect(a+dx+1,b+dy,4,4,'#357365');rect(a+dx+1,b+dy,3,1,'#95b796');
+  }
+  for(let j=0;j<7;j++)rect(a+16+(j>>1),b+17+j,4-(j>>1),1,'#dec9a5')
+
+ }
+}
 function buildCity(floor,p){
+ if(floor===6)return keep97(p);
  W=NEW_W;H=NEW_H;
  const map=Array.from({length:H},()=>Array(W).fill('#')),rooms=[],bridges={},huts={},water={};
  const cut=(x,y)=>map[y][x]='.';
@@ -836,6 +954,7 @@ function fieldCaptain(run){
  }
 }
 function cityReport(){
+ if(g.keep)return '<p>Royal Guard · '+g.enemies.filter(e=>e.royal&&!e.boss&&e.hp>0).length+' at the lower gate</p>';
  if(!g.city)return '';
  const army=['goblin','gremlin'].map(side=>{
   const n=g.enemies.filter(e=>e.hp>0&&citySide(e)===side).length;
@@ -1159,6 +1278,7 @@ function cityBattle(){
  const living=g.enemies.filter(a=>a.hp>0),all=[p,...living];
  for(const e of shuffle([...living])){
   if(e.hp<=0||e.tamed||p.hp<=0)continue;
+  if(g.keep&&watch97(e,all))continue;
   const side=citySide(e),d=enemyStats(e);
   if(e.station==='storm'){towerTurn(e,all);if(!e.breached&&g.turn%4===0)e.hp=Math.min(d.hp,e.hp+8)}if(e.station==='still'&&g.turn%3===0)e.hp=Math.min(d.hp,e.hp+(e.breached?4:18));
   if(e.type==='king'){kingTurn(e,p,d);continue;}
@@ -1204,6 +1324,7 @@ function cityBattle(){
    if(scout&&dist(e,scout)<8)t=scout;
   }
   if(!t){
+   if(g.keep){cityWalk(e,e.home);continue}
    const flag=g.flags[e.squad];
    if(e.rallyUntil>=g.turn)cityWalk(e,e.rally);
    else if(flag.owner!==side){
@@ -1241,6 +1362,7 @@ function cityBattle(){
   if(distance===1){if(attackReady(e)){markAttack(e);cityStrike(e,t,d.dmg);}continue;}
   cityWalk(e,t);
  }
+ if(g.keep)return;
  for(const f of g.flags){
   const sides=new Set(g.enemies.filter(a=>a.hp>0&&!a.tamed&&!a.den&&!fleeing(a)&&dist(a,f)<=2).map(citySide));
   // An occupied market needs two consecutive clear turns to fall to the rebellion.
@@ -1298,6 +1420,8 @@ function paintCityUnit(e,a,b){
     rect(a+15,b+15,1.5,11,'#fff5d8');
   }
   ctx.restore();
+  if(e.sentry&&!e.alert&&!e.tamed)back97(e,a,b-2,32);
+  if(e.royal)scars97(a,b,32);
   if(e.commandTitle&&!e.miniboss)label('★',a+5,b+10,'#ffdc78',11);
   if(e.stolen){
     ctx.strokeStyle='#ffcb4f';ctx.lineWidth=1.5;ctx.strokeRect(a+1,b+1,T-2,T-2);
@@ -1369,6 +1493,7 @@ function drawLargeBoss(){
  else if(king&&cityReady)citySprite(cityPortrait(e),a,b,64);
  else if(artReady)paintCell(gothicCell(e.type),a,b,64);
  else label(king?'K':'Q',a+32,b+36,'#ffca72',28);
+ if(e.royal){if(!e.alert)back97(e,a,b,64);scars97(a,b,64)}
  rect(a+3,b+59,58,5,'#140e11');rect(a+4,b+60,Math.ceil(56*e.hp/enemyStats(e).hp),3,'#ff6254');if(isAlchemist(g.p)&&e.scanned){rect(a+51,b+1,12,12,'#16483f');label('✓',a+57,b+11,'#a5e9cc',11)}ctx.restore();
 }
 
@@ -2042,7 +2167,7 @@ function travelFloor(target){
  const dest=others[target];delete others[target];others[from]=state;
  if(dest){g={...dest,chapterFloors:end,p:player,otherFloors:others,log:history};player.miningXP=dest.miningXP||0;initExploration(g);}else{player.miningXP=0;generateFloor(target,player,end);g.otherFloors=others;g.log=history;}
  const landing=target>from?g.entrance:g.stairs;player.x=landing.x;player.y=landing.y;g.sprint=false;player.rootUntil=0;aim=null;placeBondedCompanion();closeDialog();
- log(`You ${target>from?'descend to':'ascend to'} floor ${target}. The other floor's ecosystem is paused.`);if(g.city)log('Sunken City · '+cityNames[target-4]+'. Blue goblins fight orange gremlins. Beware traps and red spell marks.');if(!dest&&target===2)log('Fresh trails of rust-colored ants wind toward the deeper stairs. Something is spreading through the mines.');if(!dest&&target===3)log('Heavy soldier ants patrol deeper tunnels. The colony has a queen somewhere ahead.');updateFov();save();showGame({arrived:true});return true;
+ log(`You ${target>from?'descend to':'ascend to'} floor ${target}. The other floor's ecosystem is paused.`);if(g.keep)log('Goblin Stronghold · Every spear points down the stairs. The passage behind you is silent.');else if(g.city)log('Sunken City · '+cityNames[target-4]+'. Blue goblins fight orange gremlins. Beware traps and red spell marks.');if(!dest&&target===2)log('Fresh trails of rust-colored ants wind toward the deeper stairs. Something is spreading through the mines.');if(!dest&&target===3)log('Heavy soldier ants patrol deeper tunnels. The colony has a queen somewhere ahead.');updateFov();save();showGame({arrived:true});return true;
 }
 function expeditionTotals(){const floors=[g,...Object.values(g.otherFloors||{})];return {kills:floors.reduce((n,f)=>n+f.kills,0),turn:floors.reduce((n,f)=>n+f.turn,0),found:floors.some(f=>f.floor===1&&f.found),depth:Math.max(...floors.map(f=>f.floor||1))};}
 function los(a,b){if(concealedTarget(a,b))return false;if(a.boss||b.boss)return bodyTiles(a).some(q=>bodyTiles(b).some(t=>los(q,t)));let budget=grassSight(a);let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=-Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,err=dx+dy;while(x!==b.x||y!==b.y){let e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}if(x===b.x&&y===b.y)return true;if(tile(x,y)!=='.')return false;if(grassAt(x,y)&&budget--<=0)return false;}return true;}
@@ -2464,7 +2589,7 @@ const leaves=[null,
  ['A narrow passage','Father’s journal','I waited until the Queen turned to guide the last soldiers through. Then I slipped past her. By the time I found my tinderbox, the line of lamplight behind me was no wider than a knife blade. She was sealing the chamber with me on the wrong side.'],
  ['The lintel','Father’s journal','A Gremlin had propped his roof on a lintel twice the height of his house. I scraped the soot from the carving. Three peaks over a well, just like the one above our village hall.'],
  ['Market square','Father’s journal','The paving stops halfway across the square. I leaned over the edge with a lamp and found the rest of the street forty feet below. The two halves of a fountain still face each other across the break.</p><p>In the factory I found centuries of ledgers. The mages kept a list of the finest Gremlin brewers and put each to work in chains. Someone has struck out the last order in red ink. “We brew for our own now.”'],
- ['On the back of a toll receipt','Father’s journal','“East stair to the Labyrinth. Four explorers down. Three returned.” The ink on the front is brown with age. There are hundreds of these slips in the gatehouse. The King’s men have used them to stop the draught around the bar. Something on the other side just knocked the dust out of every seam.']
+ ['On the back of a toll receipt','Father’s journal','I watched from the toll booth. The King struck down the first rank of snake beasts before their spears cleared the arch. Another wave came over the bodies. Then another. Between blows he kept looking up the stair. I thought he was waiting for reinforcements. Then I saw the last of the little ones, asleep on a soldier’s shoulders.']
 ];
 function foundLeaf(i){return profile.journal?.[i]===true}
 function leafCount(){return leaves.filter((v,i)=>v&&foundLeaf(i)).length}
@@ -2508,7 +2633,7 @@ function drawLeaf(a,b){
 // The lower gate is barred from this side.
 function oldMark(a,b,x,y,wall){
  if(!wall||tile(x,y+1)!=='.'||tile(x,y)!=='#'||g.water?.[key(x,y)]||shortcutAt(x,y)||secretAt(x,y)||g.hidden?.[key(x,y)])return;
- if(g.floor===6&&y===g.rooms[8].y-1&&Math.abs(x-g.stairs.x)<=1){
+ if(!g.keep&&g.floor===6&&y===g.rooms[8].y-1&&Math.abs(x-g.stairs.x)<=1){
   for(const j of [18,25]){rect(a,b+j,32,4,'#231e21');rect(a,b+j,32,1,'#ac9670');for(const u of [3,26])rect(a+u,b+j+1,2,2,'#cfc5a9')}
   return;
  }
@@ -2899,16 +3024,7 @@ function mineDetail(a,b,wall,roll,face){
     ctx.stroke();ctx.restore();return;
   }
   rect(a,b,T,T,wall?'#6a102e41':'#74162a22');
-  if(!face||roll>43)return;
-  ctx.save();ctx.translate(a,b);
-  for(let i=0;i<4;i++){
-    const base=(roll+i*7)%30;
-    ctx.beginPath();ctx.moveTo(base,5);
-    ctx.bezierCurveTo(base+7,15,base-9,18,base,26+i);
-    ctx.lineWidth=3;ctx.strokeStyle='#270d1b';ctx.stroke();
-    ctx.lineWidth=1;ctx.strokeStyle='#a24649';ctx.stroke();
-  }
-  ctx.restore();
+
 }
 
 function mineSprite(index,x,y,w=T,h=T){
@@ -3077,7 +3193,7 @@ function mineOre(a,b,color){
   }
 }
 
-function draw(){if(!g)return;fit92();let p=g.p;cam.x=clamp(p.x-Math.floor(VW/2),0,W-VW);cam.y=clamp(p.y-Math.floor(VH/2),0,H-VH);applyBoardZoom(p);const cityArt=g.city&&cityReady&&mineReady&&artReady,gothic=cityArt||(mineReady&&!g.city),lights=gothic?mineLights():[];rect(0,0,VW*T,VH*T,'#0a0e10');for(let vy=0;vy<VH;vy++)for(let vx=0;vx<VW;vx++){let x=cam.x+vx,y=cam.y+vy,k=key(x,y),a=vx*T,b=vy*T;if(!g.seen[k])continue;let visible=g.visible[k],t=tile(x,y),wall=t!=='.';if(cityArt)paintCityTile(a,b,x,y,k,wall,lights);else if(gothic)mineTerrain(x,y,a,b,wall,lights);else{rect(a,b,T-1,T-1,wall?'#303a3b':roomTheme(pos(x,y))[1].trim());if(wall){rect(a+2,b+2,28,5,'#475051');rect(a+2,b+8,13,10,'#384344');rect(a+16,b+8,13,10,'#3f4949');rect(a+4,b+21,24,6,'#3a4545');}else{rect(a+((x*7+y*13)%24),b+((x*11+y*5)%24),4,2,'#525a48');rect(a+((x*17+y*3)%25),b+((x*5+y*11)%25),3,2,'#353e35');}if(g.city)cityTile(a,b,x,y,k,wall);if(!wall&&grassAt(x,y))drawGrass(a,b,grassAt(x,y),x,y);}if(wall&&t!=='o')drawFracture(a,b,x,y,k);if(t==='o'){if(cityArt)citySprite(g.oreTypes[k]==='mythril'?33:32,a+1,b,29);else if(gothic&&artReady)paintCell(gothicCell('crystal',g.oreTypes[k]),a+1,b,29);else if(gothic)mineOre(a,b,ORES[g.oreTypes[k]||'iron'].color);else{rect(a+8,b+8,6,17,ORES[g.oreTypes[k]||'iron'].color);rect(a+15,b+5,8,14,ORES[g.oreTypes[k]||'iron'].color);rect(a+21,b+17,5,9,'#587f90');rect(a+10,b+9,3,7,'#b9d2d6');}let progress=g.miningProgress[k]||0;for(let i=0;i<ORE_TURNS;i++)rect(a+4+i*8,b+27,6,3,i<progress?'#f5d182':'#131d23');if(progress)label(`${progress}/${ORE_TURNS}`,a+16,b+23,'#fff3cb',10);}if(cityArt&&same(pos(x,y),g.stairs))cityExit(a,b);else if(gothic&&(same(pos(x,y),g.entrance)||same(pos(x,y),g.stairs)))mineStairs(a,b,same(pos(x,y),g.stairs));else if(same(pos(x,y),g.entrance)){rect(a+4,b+4,24,24,'#202c25');for(let i=0;i<4;i++)rect(a+7+i*3,b+7+i*4,18-i*3,3,'#8fb59b');label('↑',a+16,b+26,'#d0f0d7',13);}if(!gothic&&same(pos(x,y),g.stairs)){rect(a+4,b+4,24,24,'#242b30');for(let i=0;i<4;i++)rect(a+6+i*3,b+6+i*5,20-i*4,3,'#b2a77b');label('↓',a+16,b+28,'#e3c995',13);if(keyLocked()){rect(a+11,b+4,10,8,'#ffd467');rect(a+13,b+6,6,6,'#342a20');rect(a+9,b+10,14,9,'#ffd467');rect(a+15,b+12,2,5,'#342a20');}}oldMark(a,b,x,y,wall);if(!visible){rect(a,b,T,T,'#090d0eb0');continue;}let w=activeWeapon(p);if((isAlchemist(p)&&p.scanMode?dist(p,pos(x,y))<=scanReach()&&dist(p,pos(x,y))>0&&shotLOS(p,pos(x,y),grassSight(p)):(w.range||w.passive==='reach')&&canShoot(p,pos(x,y),w.range||2))){rect(a+2,b+2,2,2,'#e2c37f');rect(a+28,b+2,2,2,'#e2c37f');rect(a+2,b+28,2,2,'#e2c37f');rect(a+28,b+28,2,2,'#e2c37f');}let camp=campAt(pos(x,y));if(camp&&gothic&&artReady){
+function draw(){if(!g)return;fit92();let p=g.p;cam.x=clamp(p.x-Math.floor(VW/2),0,W-VW);cam.y=clamp(p.y-Math.floor(VH/2),0,H-VH);applyBoardZoom(p);const cityArt=g.city&&cityReady&&mineReady&&artReady,gothic=cityArt||(mineReady&&!g.city),lights=gothic?mineLights():[];rect(0,0,VW*T,VH*T,'#0a0e10');for(let vy=0;vy<VH;vy++)for(let vx=0;vx<VW;vx++){let x=cam.x+vx,y=cam.y+vy,k=key(x,y),a=vx*T,b=vy*T;if(!g.seen[k])continue;let visible=g.visible[k],t=tile(x,y),wall=t!=='.';if(cityArt)paintCityTile(a,b,x,y,k,wall,lights);else if(gothic)mineTerrain(x,y,a,b,wall,lights);else{rect(a,b,T-1,T-1,wall?'#303a3b':roomTheme(pos(x,y))[1].trim());if(wall){rect(a+2,b+2,28,5,'#475051');rect(a+2,b+8,13,10,'#384344');rect(a+16,b+8,13,10,'#3f4949');rect(a+4,b+21,24,6,'#3a4545');}else{rect(a+((x*7+y*13)%24),b+((x*11+y*5)%24),4,2,'#525a48');rect(a+((x*17+y*3)%25),b+((x*5+y*11)%25),3,2,'#353e35');}if(g.city)cityTile(a,b,x,y,k,wall);if(!wall&&grassAt(x,y))drawGrass(a,b,grassAt(x,y),x,y);}if(wall&&t!=='o')drawFracture(a,b,x,y,k);if(t==='o'){if(cityArt)citySprite(g.oreTypes[k]==='mythril'?33:32,a+1,b,29);else if(gothic&&artReady)paintCell(gothicCell('crystal',g.oreTypes[k]),a+1,b,29);else if(gothic)mineOre(a,b,ORES[g.oreTypes[k]||'iron'].color);else{rect(a+8,b+8,6,17,ORES[g.oreTypes[k]||'iron'].color);rect(a+15,b+5,8,14,ORES[g.oreTypes[k]||'iron'].color);rect(a+21,b+17,5,9,'#587f90');rect(a+10,b+9,3,7,'#b9d2d6');}let progress=g.miningProgress[k]||0;for(let i=0;i<ORE_TURNS;i++)rect(a+4+i*8,b+27,6,3,i<progress?'#f5d182':'#131d23');if(progress)label(`${progress}/${ORE_TURNS}`,a+16,b+23,'#fff3cb',10);}if(cityArt&&same(pos(x,y),g.stairs))cityExit(a,b);else if(gothic&&(same(pos(x,y),g.entrance)||same(pos(x,y),g.stairs)))mineStairs(a,b,same(pos(x,y),g.stairs));else if(same(pos(x,y),g.entrance)){rect(a+4,b+4,24,24,'#202c25');for(let i=0;i<4;i++)rect(a+7+i*3,b+7+i*4,18-i*3,3,'#8fb59b');label('↑',a+16,b+26,'#d0f0d7',13);}if(!gothic&&same(pos(x,y),g.stairs)){rect(a+4,b+4,24,24,'#242b30');for(let i=0;i<4;i++)rect(a+6+i*3,b+6+i*5,20-i*4,3,'#b2a77b');label('↓',a+16,b+28,'#e3c995',13);if(keyLocked()){rect(a+11,b+4,10,8,'#ffd467');rect(a+13,b+6,6,6,'#342a20');rect(a+9,b+10,14,9,'#ffd467');rect(a+15,b+12,2,5,'#342a20');}}oldMark(a,b,x,y,wall);if(g.keep)siege97(a,b,x,y,wall);if(!visible){rect(a,b,T,T,'#090d0eb0');continue;}let w=activeWeapon(p);if((isAlchemist(p)&&p.scanMode?dist(p,pos(x,y))<=scanReach()&&dist(p,pos(x,y))>0&&shotLOS(p,pos(x,y),grassSight(p)):(w.range||w.passive==='reach')&&canShoot(p,pos(x,y),w.range||2))){rect(a+2,b+2,2,2,'#e2c37f');rect(a+28,b+2,2,2,'#e2c37f');rect(a+2,b+28,2,2,'#e2c37f');rect(a+28,b+28,2,2,'#e2c37f');}let camp=campAt(pos(x,y));if(camp&&gothic&&artReady){
   paintCell(gothicCell('camp'),a,b,32);
   if(camp.used)rect(a,b,32,32,'#171425a8');
  }else if(camp){rect(a+2,b+2,28,28,camp.used?"#353a34":"#5c4a32");drawIcon("camp",a+2,b+2,28,camp.used?"neutral":"leather");}let h=hazardAt(x,y);
@@ -3185,7 +3301,7 @@ function render(){if(!g)return;checkLocationPrompt();let p=g.p;$('level').textCo
    else if(g.loot.some(l=>l.recovered))$('maphint').textContent='Stolen loot dropped · Look for the gold sack on Map.';
  }
  if(!aim&&g.hazards.some(h=>h.gremlin&&h.armed&&dist(h,p)===1&&g.visible[key(h.x,h.y)]))$('maphint').textContent='Red teeth · Throw a stone to disarm a trap before stepping onto it.';
- $('objective').textContent='Sunken City · '+cityNames[g.floor-4]+' · '+(g.floor===6?(bossHere?'Goblin King · '+bossHere.hp+'/'+enemyStats(bossHere).hp+' HP':g.bossDefeated?'Beacon open ↓':'Defeat the Goblin King'):keyObjective());$('status').textContent+= ' · Markets '+g.flags.filter(f=>f.owner==='goblin').length+' blue / '+g.flags.filter(f=>f.owner==='gremlin').length+' orange';}
+ $('objective').textContent='Sunken City · '+cityNames[g.floor-4]+' · '+(g.floor===6?(bossHere?'Goblin King · '+bossHere.hp+'/'+enemyStats(bossHere).hp+' HP':g.bossDefeated?'Beacon open ↓':'Defeat the Goblin King'):keyObjective());if(!g.keep)$('status').textContent+= ' · Markets '+g.flags.filter(f=>f.owner==='goblin').length+' blue / '+g.flags.filter(f=>f.owner==='gremlin').length+' orange';}
 else if(!bossHere&&g.floor===3&&chapterEnd(g)===6)$('objective').textContent=g.bossDefeated?'Gateway open · Sunken City ↓':'Defeat the Ant Queen to open the gateway';
 if(!aim&&g.leaf&&!foundLeaf(g.floor)&&g.visible[key(g.leaf.x,g.leaf.y)]&&dist(g.p,g.leaf)<=2&&!g.hazards.some(h=>h.armed&&dist(h,p)<=1))$('maphint').textContent='Red seal · Walk over the page to save it in your journal.';
 $('log').replaceChildren(...g.log.map(s=>{let d=document.createElement('div');d.textContent=s;return d;}));hud92();draw();feedback92();}
@@ -3414,7 +3530,7 @@ if(dialog==='character'&&['armorer','alchemist'].includes(d.character)){departCh
  return;
 }if(d.act==='beacon'&&dialog==='stairs'&&g?.city&&g.floor===6&&g.bossDefeated&&same(g.p,g.stairs)){if(preserveCapacity()>0&&preservationCandidates().length)extractionMenu();else finish(true);return;}if(d.act==='extract'&&dialog==='extract'&&g&&(g.floor===(g.p.cityStart?4:1)&&same(g.p,g.entrance)||g.city&&g.floor===6&&g.bossDefeated&&same(g.p,g.stairs)))finish(true);if(d.act==='heal'&&g&&g.p.tonic&&g.p.hp<g.p.maxHp){drink92();}if(d.gear&&g){changeGear(d.gear,d.slot);return;}if(d.armor&&g&&g.p.armors.includes(d.armor)&&g.p.armor!==d.armor&&!shortfall(armors[d.armor])){g.p.armor=d.armor;log('Equipped '+armors[d.armor].name+'.');closeDialog();tick();}if(d.attr&&g&&g.p.points>0&&attrs.some(a=>a[0]===d.attr)){g.p.points--;g.p.attrs[d.attr]++;if(d.attr==='con'){g.p.maxHp+=8;g.p.hp+=8;}log('Increased '+attrs.find(a=>a[0]===d.attr)[1]+'.');save();render();skills();}};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(aim){cancelAim();return;}if(dialog)closeDialog();else if(view==='game'){$('pause').click();}return;}if(view!=='game'||dialog)return;let keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(keys[e.key]){e.preventDefault();step(...keys[e.key]);}else if(e.key==='r')$('sprint').click();else if(e.key==='m')showFloorMap();else if(e.key==='u')useMenu();else if(e.key==='i'){if(aim)cancelAim();pack();}else if(e.key==='q')toggleCombat();else if(e.key==='k')skills();else if(e.key==='e'||e.key==='t')toggleStoneAim();else if(e.key==='Enter'){if(!promptLocation()&&nearbyNpc())tradeMenu(nearbyNpc());}else if(e.key===' '){e.preventDefault();$('wait').click();}});
-$('exportSave').onclick=()=>{save();let blob=new Blob([JSON.stringify(profile)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='labyrinth-v087-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};$('importSave').onclick=()=>$('saveFile').click();$('saveFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=migrateForge(JSON.parse(await f.text()));if(data.version!==1||!Number.isFinite(data.bank)||!Number.isFinite(data.iron)||!data.up||!upgrades.every(u=>Number.isInteger(data.up[u.id])&&data.up[u.id]>=0&&data.up[u.id]<=u.max)||data.active&&(!validMap(data.active.map)||!data.active.p||Object.values(data.active.otherFloors||{}).some(f=>!validMap(f.map))))throw Error('Invalid save');if(!confirm('Replace your current progress with this save?'))return;profile=data;g=data.active;if(g){initExploration(g);updateFov();}save();showShelter();if(g&&g.p.hp<=0)finish(false);}catch(err){openDialog('Cannot import save','<p>This file is not a compatible v0.01–v0.96 save.</p>');}finally{e.target.value='';}};
+$('exportSave').onclick=()=>{save();let blob=new Blob([JSON.stringify(profile)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='labyrinth-v087-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};$('importSave').onclick=()=>$('saveFile').click();$('saveFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=migrateForge(JSON.parse(await f.text()));if(data.version!==1||!Number.isFinite(data.bank)||!Number.isFinite(data.iron)||!data.up||!upgrades.every(u=>Number.isInteger(data.up[u.id])&&data.up[u.id]>=0&&data.up[u.id]<=u.max)||data.active&&(!validMap(data.active.map)||!data.active.p||Object.values(data.active.otherFloors||{}).some(f=>!validMap(f.map))))throw Error('Invalid save');if(!confirm('Replace your current progress with this save?'))return;profile=data;g=data.active;if(g){initExploration(g);updateFov();}save();showShelter();if(g&&g.p.hp<=0)finish(false);}catch(err){openDialog('Cannot import save','<p>This file is not a compatible v0.01–v0.97 save.</p>');}finally{e.target.value='';}};
 const icon92=(i,label='',badge='')=>'<i aria-hidden="true" class="art92" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></i>'+(label?'<span class="caption92">'+label+'</span>':'')+(badge!==''?'<b>'+badge+'</b>':'');
 const escape92=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function button92(id,i,name,label='',badge=''){
