@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171c1e"><title>Labyrinth: Blood & Iron — v1.10</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171c1e"><title>Labyrinth: Blood & Iron — v1.10.2</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Labyrinth">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -181,7 +181,7 @@ main:has(#game:not(.hide))>.top{display:none}
 .houseCard small{letter-spacing:2px;color:#f2d09c}.houseCard .itemicon{width:84px;height:84px;display:block;margin:18px auto;image-rendering:pixelated}
 .houseCard progress{width:88%;accent-color:#efc575}
 </style></head><body><main>
-<div class="top"><h1>LABYRINTH: BLOOD &amp; IRON</h1><span class="tag">v1.10</span></div>
+<div class="top"><h1>LABYRINTH: BLOOD &amp; IRON</h1><span class="tag">v1.10.2</span></div>
 <section id="shelter" class="hide">
 <div class="camp90"><div class="row"><h2>Shelter</h2><strong class="gold" id="bank"></strong></div><span id="heading90"></span></div>
 <div class="actions90"><button class="primary" id="start">Enter the labyrinth</button><button class="primary hide" id="resume">Resume expedition</button><button id="journalHome">Journal</button></div>
@@ -475,7 +475,7 @@ function leaveJawTrap(t,death=false){
  }else{
   g.hazards.push({...pos(t.x,t.y),kind:'trap',armed:true,spent:false,gremlin:true,removeAt:g.turn+20});
  }
- if(death)cityLog(t,'Gremlin left an armed trap! Throw a stone before collecting loot.');
+ emit110('setJaw',t);if(death)cityLog(t,'Gremlin left an armed trap! Throw a stone before collecting loot.');
  return true;
 }
 function gremlinDeathTrap(e){
@@ -716,26 +716,26 @@ function dose99(e){
  if(!dart99()||!naga99[e.type])return false;
  e.doses??=[];e.doses=e.doses.filter(n=>n>g.turn);
  if(e.boss&&!inRoom(g.p,e.room)){log('Step inside the chamber to pierce its scales.');return true}if(e.doses.length>=4)e.doses.shift();
- e.doses.push(g.turn+12);e.encountered=true;
+ emit110('invert',e.boss?pos(e.x+1,e.y+1):e);e.doses.push(g.turn+12);e.encountered=true;
  log('Inverted venom ×'+e.doses.length+' · fumes now drain '+monsterName(e)+'.');return true
 }
 function deepTurn99(){
  const p=g.p;displacedThisTurn=new WeakSet();swappedThisTurn=new WeakSet();companionTurn();
- if(mist99(p)&&!benefit90('seal')&&!activeEffect('stillwater',p)&&hurtPlayer(3,'Swamp fumes'))log('Fumes burn for 3. Stillwater protects you.');
+ if(mist99(p)&&!benefit90('seal')&&!activeEffect('stillwater',p)&&hurtPlayer(3,'Swamp fumes')){emit110('fumes',p);log('Fumes burn for 3. Stillwater protects you.')}
  for(const e of [...g.enemies]){
   if(e.hp<=0||p.hp<=0||e.tamed)continue;
   const d=enemyStats(e),fog=bodyTiles(e).some(mist99);
   e.doses=(e.doses||[]).filter(n=>n>=g.turn);
   if(e.doses.length){
    const loss=e.doses.length*(benefit90('invert')?21:16)+(fog?12:0);
-   e.hp=Math.max(0,e.hp-loss);
+   emit110('drainN',e.boss?pos(e.x+1,e.y+1):e);e.hp=Math.max(0,e.hp-loss);
    if(e.hp===0){rewardKill(e);continue}
-  }else if(fog||e.boss)e.hp=Math.min(d.hp,e.hp+(e.boss?28:9));
+  }else if(fog||e.boss){if(e.hp<d.hp)emit110('healN',e.boss?pos(e.x+1,e.y+1):e);e.hp=Math.min(d.hp,e.hp+(e.boss?28:9))}
   if(e.stun>0&&!e.boss){e.stun--;continue}
   if(e.boss){
    if(!inRoom(p,e.room)){delete e.windup;bossWalk(e,e.home);continue}
    if(e.windup){
-    const hit=e.windup.cells.some(t=>same(t,p));delete e.windup;
+    const hit=e.windup.cells.some(t=>same(t,p));aim111(e,e.windup.cells[Math.floor(e.windup.cells.length/2)]||p);delete e.windup;
     if(hit&&cityStrike(e,p,d.dmg)&&p.hp>0)inflictPoison(p,5);
     continue
    }
@@ -843,11 +843,29 @@ function swamp99(a,b,x,y,wall){
  rect(a,b,32,1,'#152529');rect(a,b,1,32,'#152529');
  if(v%4===0)for(let j=0;j<4;j++)rect(a+3+j*3,b+25-j*2,4,2,'#151f2466');
  if(mist99({x,y})){
-  rect(a,b,32,32,'#4c6928a6');
-  for(let i=0;i<6;i++)rect(a+((v>>i)%25),b+3+i*4,5,1,'#bcc158');
-  for(let j=0;j<12;j++){const u=(v>>j)%23,z=(v>>j*2)%28;rect(a+u,b+z,4+j%5,2,j%2?'#879739':'#324a28')}
-  for(const [u,z] of [[7,8],[17,16],[24,5]]){rect(a+u,b+z,5,5,'#b3dc55');rect(a+u+1,b+z+1,3,3,'#5a822e');rect(a+u,b+z,2,2,'#ecffac')}
-  for(let i=0;i<25;i++){const j=18+Math.round(2*Math.sin((v%6+i)*.32));rect(a+4+i,b+j,1,5,'#c1ef673a');rect(a+4+i,b+j,1,1,'#d6fb8877')}
+  // Break up repeated tiles while keeping each hazardous boundary readable.
+  const pool=g.mist[key(x,y)]===-1;
+  rect(a,b,32,32,pool?'#425d22ce':'#59722aab');
+  let seed=v;
+  const jitter=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>12)%n};
+  for(let j=0;j<22;j++){
+   const u=jitter(26),z=jitter(31);
+   rect(a+u,b+z,2+jitter(5),1+jitter(2),['#92b63f5c','#22391483','#c0dc5852'][j%3])
+  }
+  for(const [dx,dy] of DIR){
+   if(mist99(pos(x+dx,y+dy)))continue;
+   for(let d=0;d<32;d+=4){
+    const w=1+jitter(3);
+    rect(a+(dx>0?32-w:dx?0:d),b+(dy>0?32-w:dy?0:d),dx?w:4,dy?w:4,'#94ba4d88')
+   }
+  }
+  for(let j=0;j<(pool?3:2);j++){
+   const u=a+3+jitter(23),z=b+4+jitter(21),w=2+jitter(3);
+   rect(u-1,z,w+2,2,'#254123');rect(u,z-1,w,4,'#668339');
+   rect(u,z-1,w,1,'#d9ee85');rect(u-1,z,1,2,'#b5d968');rect(u,z,1,1,'#fff9b8')
+  }
+  if(!pool)for(let j=0;j<Math.min(5,g.mist[key(x,y)]-g.turn);j++)rect(a+3+j*4,b+28,3,1,'#e2ff93')
+
  }
 }
 function snake99(e,a,b){
@@ -1092,6 +1110,7 @@ function buildCity(floor,p){
 }
 function cityLog(t,msg){if(g.visible[key(t.x,t.y)])log(msg);}
 function cityStrike(e,t,power,ranged=false){
+ if(e.hp>0&&t?.hp>0)aim111(e,t);
  if(t===g.p&&e.hp>0)e.playerThreatUntil=g.turn+5;
  if(inspired(e))power+=2;
  if(!t||t.hp<=0||e.hp<=0)return;if(grassEvades(t)){if(t===g.p)dodge101(e,ranged);return}
@@ -1153,7 +1172,7 @@ function gremlinTurn(e,t,foes,friends){
  }
  if(d<=6&&g.turn>=(e.snare||0)&&(!e.recruit||e.id%4===0&&!e.snare)){
   const tile=DIR.map(([x,y])=>pos(e.x+x,e.y+y)).filter(q=>pass(q.x,q.y)&&!stairAt(q)&&!hazardAt(q.x,q.y)&&!actor(q.x,q.y)&&!same(q,g.p)&&!npcAt(q.x,q.y)&&!campAt(q)&&dist(q,t)<=d).sort((a,b)=>dist(a,t)-dist(b,t))[0];
-  if(tile){g.hazards.push({...tile,kind:'trap',armed:true,spent:false,gremlin:true,...(e.recruit?{removeAt:g.turn+18}:{})});e.snare=g.turn+8;cityLog(e,'Gremlin lays a jaw trap.');return true;}
+  if(tile){g.hazards.push({...tile,kind:'trap',armed:true,spent:false,gremlin:true,...(e.recruit?{removeAt:g.turn+18}:{})});emit110('setJaw',tile);e.snare=g.turn+8;cityLog(e,'Gremlin lays a jaw trap.');return true;}
  }
  return false;
 }
@@ -1408,7 +1427,7 @@ function stealOne(e,p){
     if(!bag)return false;
     bag.splice(bag.indexOf(id),1);
   }
-  e.stolen=id;
+  e.stolen=id;emit110('theft',e);
   e.theftTurn=g.turn;
   g.nextTheft=g.turn+8;
   log('A Gremlin Thief stole '+itemName(id)+'! Chase the gold sack.');
@@ -1536,7 +1555,7 @@ function drawArc93(sh){
  const x=(sh.a.x-cam.x+.5)*T,y=(sh.a.y-cam.y+.5)*T,dx=(sh.b.x-sh.a.x)*T,dy=(sh.b.y-sh.a.y)*T;
  const steps=Math.max(3,Math.ceil(Math.hypot(dx,dy)/8));
  ctx.beginPath();ctx.moveTo(x,y);
- for(let j=1;j<steps;j++){const offset=(j%2?1:-1)*(2+j%4);ctx.lineTo(x+dx*j/steps+offset,y+dy*j/steps-offset)}
+ for(let j=1;j<steps;j++){const offset=(j%2?1:-1)*(2+j%4+(slow104()===2?0:Math.sin(j*5+Math.floor(fx110.time/52))*2));ctx.lineTo(x+dx*j/steps+offset,y+dy*j/steps-offset)}
  ctx.lineTo(x+dx,y+dy);ctx.strokeStyle=sh.color;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='white';ctx.lineWidth=1;ctx.stroke()
 }
 
@@ -1754,15 +1773,16 @@ function districtWall(x,y,a,b,v){
 function drawLargeBoss(){
  const e=g.enemies.find(a=>a.boss&&a.hp>0);if(!e||!unitVisible(e))return;
  const a=(e.x-cam.x)*T,b=(e.y-cam.y)*T,king=e.type==='king';
+ if(e.type==='serpent'){coil112(e,a,b);return}
  ctx.save();ctx.beginPath();
  for(const q of bodyTiles(e))if(g.visible[key(q.x,q.y)])ctx.rect((q.x-cam.x)*T,(q.y-cam.y)*T,T,T);
- ctx.clip();if(e.type==='serpent'){great99(e,a,b);rect(a+3,b+90,90,5,'#13091a');rect(a+4,b+91,88*e.hp/enemyStats(e).hp,3,'#ee5655');ctx.restore();return}rect(a,b,64,64,king?'#f5ae3726':'#ec343426');
+ ctx.clip();rect(a,b,64,64,king?'#f5ae3726':'#ec343426');
  ctx.strokeStyle=e.windup?'#ff6a49':king?'#ffce7066':'#ff878766';ctx.lineWidth=1;ctx.strokeRect(a+.5,b+.5,63,63);
- if(e.type==="serpent")snake99(e,a,b);else if(!king&&sprite104(e,a,b,64)){}else if(districtReady)ctx.drawImage(districtSheet,king?128:0,192,128,128,a,b,64,64);
+ ctx.save();if(king)cityPose111(e,a,b,64);if(!king&&sprite104(e,a,b,64)){}else if(districtReady)ctx.drawImage(districtSheet,king?128:0,192,128,128,a,b,64,64);
  else if(king&&cityReady)citySprite(cityPortrait(e),a,b,64);
  else if(artReady)paintCell(gothicCell(e.type),a,b,64);
  else label(king?'K':'Q',a+32,b+36,'#ffca72',28);
- if(e.royal){if(!e.alert)back97(e,a,b,64);scars97(a,b,64)}
+ if(e.royal){if(!e.alert)back97(e,a,b,64);scars97(a,b,64)}ctx.restore();
  rect(a+3,b+59,58,5,'#140e11');rect(a+4,b+60,Math.ceil(56*e.hp/enemyStats(e).hp),3,'#ff6254');if(isAlchemist(g.p)&&e.scanned){rect(a+51,b+1,12,12,'#16483f');label('✓',a+57,b+11,'#a5e9cc',11)}ctx.restore();
 }
 
@@ -1800,7 +1820,11 @@ function paintCityTile(a,b,x,y,k,wall,lights){
     if(grass==='green')mineSprite(15,a,b);
     else if(grass)drawGrass(a,b,grass,x,y);
   }
-  if(g.visible[k])for(const light of lights){
+  if(g.visible[k]&&g.floor>=4&&g.floor<=6){
+ const zone=districtAt(x,y);
+ rect(a,b,32,32,g.floor===4?'#b454270c':g.floor===6?'#85223610':zone==='Gremlin Potion Factory'?'#98521422':'#4b5dee10')
+ }
+ if(g.visible[k])for(const light of lights){
     if(Math.abs(a+16-light.x)<=light.radius+16&&Math.abs(b+16-light.y)<=light.radius+16)
       rect(a,b,T,T,light.gradient);
   }
@@ -2515,7 +2539,7 @@ function expeditionTotals(){const floors=[g,...Object.values(g.otherFloors||{})]
 function los(a,b){if(concealedTarget(a,b))return false;if(a.boss||b.boss)return bodyTiles(a).some(q=>bodyTiles(b).some(t=>los(q,t)));let budget=grassSight(a);let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=-Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,err=dx+dy;while(x!==b.x||y!==b.y){let e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}if(x===b.x&&y===b.y)return true;if(tile(x,y)!=='.'||dist(a,b)>2&&smoke107({x,y}))return false;if(grassAt(x,y)&&budget--<=0)return false;}return true;}
 function shotLOS(a,b,grassBudget=0,overGuards=false,limit=Infinity){if(b.boss)return bodyTiles(b).some(t=>dist(a,t)<=limit&&shotLOS(a,t,grassBudget,overGuards));if(concealedTarget(a,b))return false;let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=-Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,err=dx+dy;while(x!==b.x||y!==b.y){let ox=x,oy=y,e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}if(x!==ox&&y!==oy&&tile(x,oy)!=='.'&&tile(ox,y)!=='.')return false;if(tile(x,y)!=='.'&&!(x===b.x&&y===b.y&&tile(x,y)==='h'))return false;if(x===b.x&&y===b.y)return true;const blocker=actor(x,y);if(dist(a,b)>2&&smoke107({x,y}))return false;if(grassAt(x,y)&&grassBudget--<=0||blocker&&!(overGuards&&guardReady(blocker))&&!(a===g.p&&blocker.tamed)||same(g.p,pos(x,y)))return false;}return true;}
 function canShoot(a,b,range){return dist(a,b)<=range&&dist(a,b)>0&&shotLOS(a,b,0,false,range);}
-function recordShot(a,b,color,turn){if(b.boss)b=bodyTiles(b).sort((u,v)=>dist(a,u)-dist(a,v)).find(t=>shotLOS(a,t,grassSight(a)))||b;g.shots=g.shots.filter(s=>s.turn>=g.turn);g.shots.push({a:pos(a.x,a.y),b:pos(b.x,b.y),color,turn});}
+function recordShot(a,b,color,turn){if(a!==g.p&&a.type)aim111(a,b);if(b.boss)b=bodyTiles(b).sort((u,v)=>dist(a,u)-dist(a,v)).find(t=>shotLOS(a,t,grassSight(a)))||b;g.shots=g.shots.filter(s=>s.turn>=g.turn);g.shots.push({a:pos(a.x,a.y),b:pos(b.x,b.y),color,turn});}
 function updateFov(){g.visible=Array(W*H).fill(false);for(let y=Math.max(0,g.p.y-6);y<=Math.min(H-1,g.p.y+6);y++)for(let x=Math.max(0,g.p.x-6);x<=Math.min(W-1,g.p.x+6);x++)if(Math.hypot(x-g.p.x,y-g.p.y)<=6.3&&los(g.p,pos(x,y))){g.visible[key(x,y)]=true;g.seen[key(x,y)]=true;}if(g.visible[key(g.stairs.x,g.stairs.y)]&&!g.found){g.found=true;log(keyLocked()?'Locked stairs. One of the two marked leaders has the key. Check Map.':g.city&&g.floor===6?(g.bossDefeated?'The beacon is active.':'The Goblin King guards this beacon.'):g.floor===3&&chapterEnd(g)>=6&&!g.bossDefeated?'The Ant Queen guards the way into the Sunken City.':g.floor<chapterEnd(g)?`You discovered the stairway to floor ${g.floor+1}. Descend when ready.`:g.deep?'The Great Serpent guards the seal.':'You discovered the Ant Queen’s sealed gateway.');}}
 function xpNeed(){return ([150,275,500,900,1620][g.p.level-1]??Math.round(1620*Math.pow(1.8,g.p.level-5)));}function gainXP(n){if(n<=0)return;g.p.xp+=n;while(g.p.xp>=xpNeed()){g.p.xp-=xpNeed();g.p.level++;g.p.points+=2;log('Level '+g.p.level+'! Two attribute points available.');}}
 function req(w){return Math.max(1,w.req-profile.up.prof);}
@@ -3074,16 +3098,248 @@ function cartArt107(x,y){
  box(3,9,26,3,'#25202b');box(4,9,24,1,'#e4c590')
  }
 // Transient display state only. No saved fields, gameplay timers or random rolls.
+// City presentation uses only visible cells and the existing turn clock.
+// Visual history stays out of saves and never consumes combat RNG.
+const tracks112=new WeakMap();
+function stride112(e,q){
+ if(!g.deep||slow104()===2)return;
+ let trace=tracks112.get(e);
+ if(trace?.turn!==g.turn){trace={turn:g.turn,steps:[pos(e.x,e.y)]};tracks112.set(e,trace)}
+ trace.steps.push(pos(q.x,q.y))
+}
+function pose112(e){
+ const off={x:0,y:0,sway:0,strike:0,dx:0,dy:0,hit:0};
+ if(slow104()===2)return off;
+ const f=fx110,m=motion104,old=m.before.get(e),trace=tracks112.get(e),boss=e.type==='serpent';
+ const path=trace?.turn===g.turn?trace.steps:null;
+ if(old&&path&&same(old,path[0])&&same(path[path.length-1],e)){
+ const leg=boss?185:125,v=Math.min(path.length-1,f.time/leg),i=Math.min(path.length-2,Math.floor(v));
+ const u=v-i,s=u*u*(3-2*u),q=path[i],r=path[i+1];
+ if(unitVisible({...q,type:e.type,boss:e.boss})&&unitVisible({...r,type:e.type,boss:e.boss})){
+ off.x=Math.round((q.x+(r.x-q.x)*s-e.x)*32);
+ off.y=Math.round((q.y+(r.y-q.y)*s-e.y)*32)
+ }
+ }else if(old&&dist(old,e)<=2){
+ off.x=Math.round((old.x-e.x)*32*lag105(m.progress));off.y=Math.round((old.y-e.y)*32*lag105(m.progress))
+ }
+ const aim=cityAim111.get(e);
+ if(aim?.turn===g.turn){
+ const dx=aim.x-e.x-(boss?1:0),dy=aim.y-e.y-(boss?1:0),d=Math.hypot(dx,dy)||1;
+ off.strike=Math.sin(Math.PI*clamp(f.time/(boss?310:205),0,1));
+ off.dx=dx/d;off.dy=dy/d
+ }
+ off.hit=old&&old.hp>e.hp?Math.sin(Math.PI*clamp(f.time/240,0,1)):0;
+ off.sway=Math.round(Math.sin(m.time*.004+(e.id||0))*(boss?2:1));
+ return off
+}
+function marsh112(t,X,Y,time){
+ const {x,y,fog,vent,sigil,damp}=t,p=((x*17+y*37)%41)*.271,s=time*2+p;
+ if(vent){
+ glow110(X,Y+3,22,'#abc842',.15+.07*Math.sin(s));
+ for(let i=0;i<3;i++){
+ const u=(time*.75+p*.17+i/3)%1;
+ glow110(X+Math.sin(s+u*3)*4,Y+8-u*21,3+6*u,'#bad385',.29*(1-u))
+ }}
+ if(sigil)glow110(X,Y,18,g.floor===9?'#e8ad4c':'#53d8cc',.16+.09*Math.sin(s));
+ if(damp&&!fog){
+ const u=(time*.45+p*.35)%1;
+ if(u<.48){ctx.save();ctx.globalAlpha=.58-u;ring110(X+4*Math.cos(p),Y+5,2+u*20,'#78c6d4',.32);ctx.restore()}
+ }
+ if(!fog)return;
+ const permanent=fog===-1;
+ glow110(X,Y,19,'#a3d735',.13+.04*Math.sin(s));
+ for(let i=0;i<3;i++){
+ const u=(time*(permanent?.43:.82)+i/3+p*.23)%1;
+ const x0=X+Math.sin(u*4+s*.38+i)*7;
+ glow110(x0,Y+10-22*u,5+6*u,permanent?'#c0db6c':'#d8ed96',.27*Math.sin(u*Math.PI));
+ rect(x0,Y+10-22*u,1,1,'#edffada8')
+ }
+ if(permanent){
+ const u=(time*.92+p*.12)%1;
+ ring110(X+6*Math.sin(p),Y+6,1+3*u,'#ecffa2aa',.67)
+ }
+}
+function venom112(e,a,b){
+ const n=e.doses?.length||0,sz=e.boss?96:32;
+ if(n){
+ glow110(a+sz/2,b+sz*.58,sz*.48,'#d42deb',.15+.05*Math.sin(motion104.time*.007));
+ for(let j=0;j<n;j++){
+ const u=(motion104.time*.001+j*.27)%1;
+ rect(a+sz*(.5+.29*Math.sin(j*4+u*3)),b+sz*(.26+.5*u),2,3,'#ff9afa')
+ }}
+}
+function snakeBody112(e,a,b){
+ if(slow104()===2){snake99(e,a,b);return}
+ const z=pose112(e),reach=e.type==='fang'?6:4;
+ a+=z.x;b+=z.y;
+ ctx.save();ctx.translate(a+16,b+25);
+ ctx.rotate(.038*z.sway+.14*z.dx*z.strike-.095*z.hit);
+ ctx.translate(-16+reach*z.strike*z.dx,-25+reach*z.strike*z.dy-2*z.hit);
+ snake99(e,0,0);venom112(e,0,0);
+ if(e.type==='censer'){
+ glow110(26,6,11,'#b1f84a',.36+.24*z.strike);
+ for(let i=0;i<3;i++){const u=(motion104.time*.001+i/3)%1;rect(25+Math.sin(u*5)*3,7-u*11,2,2,'#cdec7aaa')}
+ }else if(e.type==='scale'&&z.hit)glow110(9,17,11,'#ffde88',.7*z.hit);
+ else if(e.type==='fang'&&z.strike>.25)rect(25,1,2,6,'#fff2c9');
+ else if(e.type==='viper'&&z.strike>.25)rect(15,13,2,6,'#ff6652');
+ ctx.restore()
+}
+function coil112(e,a,b){
+ const z=pose112(e),x=a+z.x,y=b+z.y;
+ ctx.save();ctx.beginPath();
+ for(let j=Math.floor(y/32);j<Math.ceil((y+96)/32);j++)for(let i=Math.floor(x/32);i<Math.ceil((x+96)/32);i++){
+ const q=pos(i+cam.x,j+cam.y);
+ if(unitVisible(q)&&tile(q.x,q.y)==='.')ctx.rect(i*32,j*32,32,32)
+ }
+ ctx.clip();
+ if(slow104()!==2){
+ const ready=!!e.windup;
+ glow110(x+48,y+36,48,ready?'#ff5321':'#28b9ac',ready?.35:.12);
+ ctx.save();ctx.translate(x+48,y+84);
+ ctx.rotate(.012*z.sway+.085*z.dx*z.strike-.04*z.hit);
+ ctx.translate(-48+z.dx*z.strike*8,-84+z.dy*z.strike*8+(ready?-4:0));
+ great99(e,0,0);venom112(e,0,0);
+ for(const side of [-1,1]){
+ glow110(47+10*side,26,ready?10:5,ready?'#ff661a':'#ffbc42',ready?.78:.35);
+ if(ready||z.strike>.2)rect(47+9*side,40,2,12+Math.round(z.strike*4),'#fff5c9')
+ }
+ ctx.restore()
+ }else great99(e,x,y);
+ rect(x+3,y+90,90,5,'#13091a');rect(x+4,y+91,88*e.hp/enemyStats(e).hp,3,'#ee5655');ctx.restore()
+}
+function dart112(sh){
+ const u=clamp(fx110.time/290,0,1),dx=(sh.b.x-sh.a.x)*32,dy=(sh.b.y-sh.a.y)*32;
+ if(u===1)return;
+ const X=(sh.a.x-cam.x+.5)*32,Y=(sh.a.y-cam.y+.5)*32;
+ for(let i=0;i<6;i++){
+ const p=clamp(1.32*u-.036*i,0,1);
+ if(p>=1)continue;
+ const x=X+dx*p,y=Y+dy*p-9*Math.sin(Math.PI*p);
+ rect(x-1,y-1,i?2:4,i?2:4,i?'#afeb4cab':'#edff97')
+ }
+ if(u>.75)ring110(X+dx,Y+dy,1+(u-.75)*36,'#c6fa59',.7)
+}
+
+const cityAim111=new WeakMap();
+function aim111(e,t){
+ if(g?.floor>=4&&g.floor<=9&&e&&t)cityAim111.set(e,{turn:g.turn,x:t.x,y:t.y})
+}
+function sameDrop111(x,y){return g.stairLock?.drop?.x===x&&g.stairLock.drop.y===y}
+function cityPose111(e,a,b,size){
+ if(slow104()===2||g.floor<4||g.floor>6)return;
+ const m=motion104,u=m.progress,prev=m.before.get(e),aim=cityAim111.get(e);
+ const target=aim?.turn===g.turn?aim:null;
+ const moving=prev&&!same(prev,e)&&dist(prev,e)<=3;
+ const walk=moving?lag105(u):0;
+ const stride=moving?Math.sin(u*Math.PI):0;
+ const hurt=prev&&prev.hp>e.hp?Math.sin(Math.PI*clamp((u-.35)/.65,0,1)):0;
+ const strike=target?Math.sin(Math.PI*u):0;
+ const dx=target?target.x-e.x:0,dy=target?target.y-e.y:0,d=Math.hypot(dx,dy)||1;
+ const lunge=(e.type==='mage'?2:e.boss?5:4)*strike;
+ const x=Math.round((moving?prev.x-e.x:0)*T*walk+lunge*dx/d);
+ const y=Math.round((moving?prev.y-e.y:0)*T*walk+lunge*dy/d-2*stride-2*hurt);
+ ctx.translate(x,y);
+ if(hurt||strike||stride){
+ const X=a+size/2,Y=b+size*.8;
+ ctx.translate(X,Y);ctx.rotate((strike*dx/d-hurt)*.094+stride*.035);ctx.translate(-X,-Y)
+ }
+ if(e.type==='mage'||e.boss||e.stolen){
+ const col=e.stolen?'#ffb532':e.boss?'#f59642':'#9553ff';
+ glow110(a+size/2,b+size*.35,size*.6,col,.15+.055*Math.sin(m.time*.005)+.23*strike)
+ }
+ if(hurt)glow110(a+size/2,b+size*.5,size*.68,'#ff5032',hurt*.5)
+}
+function district111(t,X,Y,time,lights){
+ const {x,y,zone,canal,coil,face,gate,trap,bridge}=t;
+ const s=x*7+y*13,w=Math.sin(time*3+s);
+ if(canal){
+  for(let i=0;i<3;i++){
+   const j=(time*4+s+i*11)%28;
+   rect(X-14+Math.floor(j),Y-10+i*9+Math.round(Math.sin(time*2+x+i)),3,1,i===1?'#73d9dc72':'#9bccdc50')
+  }
+  if(bridge)rect(X-16,Y-16,32,4,'#080f1d85')
+ }
+ if(coil){
+  const lit=(coil-1+g.turn)%3===0;
+  glow110(X,Y,lit?30:21,'#609efb',.27+.09*w+(lit?.18:0));
+  for(let j=0;j<3;j++){const angle=time*2.6+j*2.094;rect(X+Math.round(Math.cos(angle)*8),Y+Math.round(Math.sin(angle)*6),2,2,'#a8f6ff')}
+ }else if(gate){
+  for(let i=0;i<3;i++)glow110(X,Y-9+i*9,10,'#dc4422',.12+.07*w);
+  rect(X-1,Y-10,1,21,'#f8833a44')
+ }else if(face){
+  const lab=zone==='Gremlin Potion Factory',arcane=zone==='Storm Court'||zone==='Mage Academy';
+  const col=lab?'#d88225':arcane?'#7368fc':g.floor===6?'#ed5d21':'#ffa345';
+  glow110(X,Y+6,39,col,.19+.055*w);
+  lights.push([X,Y,w]);
+  if(lab){
+   for(let i=0;i<4;i++){
+    const v=(time*.64+i*.25+x*.31)%1;
+    glow110(X+Math.sin(v*5+s)*4,Y+12-v*25,3+v*8,'#e4d6ac',.33*(1-v))
+   }
+  }else if(arcane){
+   for(let i=0;i<3;i++)rect(X-8+7*i,Y+12-(time*9+s+i*9)%24,1,2,'#c2b6ffa8')
+  }else{
+   const v=(time*.81+s*.17)%1;
+   rect(X+Math.round(3*w),Y+10-v*24,1,2,'#ffc67dbe')
+  }
+ }
+ if(t.ash){
+ const p=(time*.24+s*.17)%1;
+ rect(X+Math.round(7*Math.sin(p*5+s)),Y+Math.round(31*p)-16,1,1,'#ebbc8c99')
+ }
+ if(trap&&((time*.9+x*.11+y*.13)%1)<.16)rect(X-6+Math.floor(((time*.9+x*.11+y*.13)%1)*75),Y-4,2,2,'#fff4de')
+}
+const flask111=['#ff8340','#a4e358','#48e6dc','#d5aa73'];
+function shot111(sh){
+ if(g.floor<4||g.floor>6||slow104()===2)return false;
+ const color=sh.color,u=clamp(fx110.time/360,0,1);
+ const heal=color==='#77ffb5'||color==='#7cffac',bolt=color==='#68deff';
+ if(!heal&&!bolt&&!flask111.includes(color))return false;
+ if(u>=1)return true;
+ const x=(sh.a.x-cam.x+.5)*T,y=(sh.a.y-cam.y+.5)*T;
+ const dx=(sh.b.x-sh.a.x)*T,dy=(sh.b.y-sh.a.y)*T;
+ if(bolt){
+  ctx.globalAlpha=Math.max(0,1-u*u);drawArc93(sh);
+  glow110(x+dx,y+dy,26,'#72dfff',.48*(1-u));return true
+ }
+ if(heal){
+  for(let j=0;j<5;j++){
+   const v=clamp(u*1.8-j*.12,0,1);
+   rect(x+v*dx-1,y+v*dy-1-7*Math.sin(v*Math.PI),3,3,color)
+  }
+  if(u>.45){
+   const Y=y+dy-12*u;
+   glow110(x+dx,Y,17,color,.28);rect(x+dx-4,Y-1,9,3,color);rect(x+dx-1,Y-4,3,9,color)
+  }
+  return true
+ }
+ const v=Math.min(1,u/.68);
+ if(v<1){
+  ctx.translate(x+dx*v,y+dy*v-24*Math.sin(v*Math.PI));ctx.rotate(v*5);
+  rect(-5,-3,10,8,'#150f21');rect(-2,-7,4,5,'#f4d9a7');rect(-4,-2,8,6,color);rect(-3,-2,2,2,'#fffaeb')
+ }else{
+  const p=(u-.68)/.32;
+  glow110(x+dx,y+dy,22,color,.36*(1-p));
+  for(let i=0;i<9;i++)rect(x+dx+14*p*Math.cos(i*2.4),y+dy+12*p*Math.sin(i*2.4)-5*Math.sin(p*Math.PI),2,2,color)
+ }
+ return true
+}
+
 const fx110={pending:[],events:[],tiles:[],time:0,end:0,cart:0};
 function emit110(kind,q){
- if(!g||g.floor>3||!q||slow104()===2||fx110.pending.length>=160)return;
+ if(!g||g.floor>9||!q||slow104()===2||fx110.pending.length>=160)return;
  fx110.pending.push({run:g,kind,x:q.x,y:q.y})
 }
 function begin110(m,next){
  const fx=fx110;
  fx.events=[];fx.end=fx.cart=0;
  const events=fx.pending;fx.pending=[];
- if(!next||g.floor>3||slow104()===2)return;
+ if(!next||g.floor>9||slow104()===2)return;
+ if(g.floor>=4&&g.shots?.some(s=>s.turn===g.turn&&(unitVisible(s.a)||same(s.b,g.p))))fx.end=380;
+ if(g.deep)for(const e of m.seen.keys()){
+ const tr=tracks112.get(e);
+ if(tr?.turn===g.turn||cityAim111.get(e)?.turn===g.turn)fx.end=Math.max(fx.end,390)
+ }
  const path=g.cart107?.turn===g.turn&&g.cart107.route;
  if(path){fx.cart=Math.min(1050,220+path.length*38);fx.end=fx.cart+140}
  let origin=null,chain=0;
@@ -3100,6 +3356,8 @@ function begin110(m,next){
  if(k==='blast')chain++
  }
  if(k==='fall')delay=0;
+ if(k==='invert')delay=185;
+ if(g.floor>=4&&k==='fall'&&g.bridges?.[key(e.x,e.y)]){add('splash',e,125);add('splinter',e,20);continue}
  if(k==='collision'&&path){
  const i=path.findIndex(q=>same(q,e));
  delay=Math.round(fx.cart*Math.sqrt(Math.max(0,i)/(path.length-1)))
@@ -3139,12 +3397,14 @@ function ring110(x,y,r,color,scale=1){
  ctx.save();ctx.translate(x,y);ctx.scale(1,scale);ctx.strokeStyle=color;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,0,r,0,6.284);ctx.stroke();ctx.restore()
 }
 function floor110(){
- if(g.floor>3||slow104()===2)return;
+ if(g.floor>9||slow104()===2)return;
  const f=fx110,time=motion104.time/1000,lights=[];
  ctx.save();
  for(const t of f.tiles){
  const {x,y,h,c,camp,plant,field,web}=t,X=(x-cam.x)*T+16,Y=(y-cam.y)*T+16;
  const s=time*4+x*3+y*7,w=Math.sin(s),v=Math.sin(s*2.34),fire=field&&field.kind.includes('fire');
+ if(g.deep)marsh112(t,X,Y,time);
+ if(t.zone)district111(t,X,Y,time,lights);
  if(camp&&!camp.used||h==='lantern'||fire&&(!t.liveFire||f.time>=t.delay)){
  const lamp=h==='lantern',n=fire?0:lamp?1:2;
  if(fire&&t.liveFire){
@@ -3203,19 +3463,31 @@ function floor110(){
  ctx.restore()
 }
 function burst110(){
- if(slow104()===2||g.floor>3)return;
+ if(slow104()===2||g.floor>9)return;
  const f=fx110;
  for(const e of f.events){
  const u=(f.time-e.start)/e.duration;if(u<0||u>=1)continue;
  const k=e.kind,x=(e.x-cam.x)*32+16,y=(e.y-cam.y)*32+16;
  const fall=k==='fall',blast=['lamp','blast','bomb','venom','ignite'].includes(k);
  ctx.save();ctx.globalAlpha=1-u*u;
- const col=({splash:'#86e1fa',venom:'#bbff62',bomb:'#ffe6ac',lamp:'#ffca51',blast:'#ff8a2e',ignite:'#ff7328',sac:'#ff9933',rustle:'#85b55a',fern:'#e84d6f',web:'#e3edf1',collision:'#ffcb62',extract:'#78ffe7'})[k]||'#b6a090';
+ const col=({snap:'#ff7a4c',setJaw:'#c0ad89',theft:'#ffcf5a',splash:'#86e1fa',venom:'#bbff62',bomb:'#ffe6ac',lamp:'#ffca51',blast:'#ff8a2e',ignite:'#ff7328',sac:'#ff9933',rustle:'#85b55a',fern:'#e84d6f',web:'#e3edf1',collision:'#ffcb62',extract:'#78ffe7'})[k]||'#b6a090';
  if(blast){
  const r=k==='ignite'?17:k==='lamp'?24:52;
  glow110(x,y,r*(.5+u),col,.82*(1-u));
  if(k!=='ignite')ring110(x,y,r*Math.sqrt(u),col);
  if(k==='blast')for(let j=-1;j<=1;j++)flame110(x+j*6,y+4,Math.ceil(14*(1-u)),u*9+j)
+ }
+ if(['healN','drainN','invert','fumes'].includes(k)){
+ const heal=k==='healN',col=heal?'#6effa7':k==='fumes'?'#c4f238':'#f285ff';
+ const Y=y-6-10*u;
+ glow110(x,Y,16,col,.32*(1-u));rect(x-5,Y-1,10,2,col);
+ if(heal)rect(x-1,Y-5,2,10,col);
+ else ring110(x,y,12*(1-u)+2,col,.8);
+ ctx.restore();continue
+ }
+ if(k==='snap'||k==='setJaw'){
+ const gap=Math.round((k==='snap'?1-u:u)*6);
+ for(let j=-1;j<=1;j++)for(const d of [-1,1])rect(x+5*j-1,y+d*(gap+1),3,3,'#ff9d6a')
  }
  if(k==='splash')ring110(x,y+7,16*u,col,.5);
  if(fall){
@@ -3229,6 +3501,7 @@ function burst110(){
  for(let j=0;j<10;j++){
  const angle=j*2.4,r=(blast?34:16)*u*(.7+j%4*.16);
  let a=x+Math.cos(angle)*r,b=y+Math.sin(angle)*r*.6-10*Math.sin(u*3.14)+8*u*u;
+ if(k==='splinter'){rect(a,b,5,2,'#be8650');continue}
  if(k==='extract'){let v=clamp(u*1.45-j*.045,0,1);a=x+(g.p.x-e.x)*32*v+5*Math.cos(angle);b=y+(g.p.y-e.y)*32*v-8*Math.sin(v*3.14)}
  rect(Math.round(a),Math.round(b),j%3+1,2,col)
  }
@@ -3265,7 +3538,7 @@ function animate107(){
  if(!unitVisible(c))continue;
  const x=(c.x-cam.x)*T,y=(c.y-cam.y)*T;
  if(c.due)for(const q of c.cells)if(unitVisible(q)){ctx.strokeStyle='#ffb34c';ctx.lineWidth=2;ctx.strokeRect((q.x-cam.x)*T+2,(q.y-cam.y)*T+2,28,28)}
- if((g.floor>3||slow104()===2)&&(c.water||c.gas>g.turn||c.smoke>g.turn||c.obj==='cracks'||c.obj==='sac')){
+ if((g.floor>9||slow104()===2)&&(c.water||c.gas>g.turn||c.smoke>g.turn||c.obj==='cracks'||c.obj==='sac')){
  for(let i=0;i<4;i++){
  const j=Math.floor((i*7+time*3+c.x)%26),u=x+4+(i*11+Math.floor(time))%23;
  if(c.gas>g.turn||c.smoke>g.turn)rect(u-3,y+25-j,9,7,c.gas>g.turn?'#b3dc5577':'#aba5ba77');
@@ -3276,7 +3549,7 @@ function animate107(){
  for(const a of [g.p,...g.enemies]){
  if(a.hp<=0||!unitVisible(a))continue;
  const pose=state104(a),x=(a.x-cam.x)*T+pose.ox,y=(a.y-cam.y)*T+pose.oy;
- if(g.floor<=3&&slow104()!==2&&(a.poison>0||a.companionVenom>0||at107(a)?.gas>g.turn))for(let j=0;j<3;j++)glow110(x+5+10*j,y+22-(time*5+j*7)%22,5,'#a6ef53',.45);
+ if(g.floor<=9&&slow104()!==2&&(a.poison>0||a.companionVenom>0||at107(a)?.gas>g.turn))for(let j=0;j<3;j++)glow110(x+5+10*j,y+22-(time*5+j*7)%22,5,'#a6ef53',.45);
  if(a.burn107>=g.turn)for(let i=0;i<4;i++){let h=6+Math.round(3*Math.sin(time*5+i));rect(x+4+i*6,y+24-h,4,h,'#fe5523');rect(x+5+i*6,y+21-h,2,h,'#ffd467')}
  else if(a.oil107>=g.turn||wet107(a))for(let i=0;i<3;i++)rect(x+5+i*10,y+13+(i*7+Math.floor(time*5))%12,2,4,wet107(a)?'#71e3ff':'#100c17')
  }
@@ -3295,7 +3568,7 @@ function igniteOil(h,owned){let queue=[h],seen=new Set();if(h.group)queue.push(.
 function activateHazard(h,owned=true){if(!h||h.spent)return false;if(h.kind==='trap'){h.armed=!h.armed;h.owned=owned;log((h.gremlin?'Jaw trap':'Mining trap')+(h.armed?' reset.':' disarmed.'));return true;}if(h.kind==='lantern'){emit110('lamp',h);h.spent=true;for(const t of [pos(h.x,h.y),...around107(h)])addField(t,'fire',3,owned);for(const a of g.hazards.filter(a=>a.group===h.group&&a.kind==='oil'))igniteOil(a,owned);log('Lantern shatters; lamp oil ignites!');return true;}if(h.kind==='oil'){if(at107(h)?.water)water107(h);igniteOil(h,owned);log('Spilled lamp oil ignites!');return true;}if(h.due!=null){if(owned)h.owned=true;return false}h.due=g.turn+2;h.owned=owned;h.cells=hazardCells(h);log(hazardNames[h.kind]+' destabilized! Orange tiles resolve after your next action.');return true;}
 function resolveHazard(h){h.spent=true;delete h.due;g.map[h.y][h.x]='.';let cells=h.cells||hazardCells(h),n=h.kind==='pillar'?16:20;g.blasts.push({cells,color:h.kind==='pillar'?'#c9b39a':'#f0a24f',turn:g.turn});if(cells.some(t=>g.visible[key(t.x,t.y)]))log(hazardNames[h.kind]+(h.kind==='pillar'?' collapses!':' erupts!'));for(const e of g.enemies)if(e.hp>0&&cells.some(t=>same(t,e))){let armor=enemyStats(e).armor;hurt107(e,Math.max(1,n-Math.floor(armor/2)-(h.kind==='pillar'&&e.type==='beetle'?4:0)),h.owned,hazardNames[h.kind]);if(h.kind==='pillar'&&e.hp>0&&!e.boss&&e.type!=='nest'){e.stun=Math.max(e.stun||0,1);e.windup=null;}}if(cells.some(t=>same(t,g.p))){let hurt=Math.max(1,n-Math.floor(defenseInfo().effective/2)-wornBonus('debrisGuard'));if(shieldBonus()&&front107(h))hurt=Math.ceil(hurt*.55);hurt=Math.max(1,hurt-4*benefit90('blast107'));if(h.kind==='pillar')g.p.stun107=g.turn+1;if(hurtPlayer(hurt,hazardNames[h.kind]))log('Caught in the hazard: '+hurt+' damage.');}for(const t of cells){if(h.kind==='deposit'){impact107(t,h.owned);if(grassAt(t.x,t.y)||web103(t))addField(t,'fire',2,h.owned)}else{cell107(t).smoke=g.turn+2}}if(h.kind==='pillar'){for(const q of cells)emit110('fall',q);bury108(cells)}}
 
-function triggerTrap(h,t){if(!h?.armed||h.gremlin&&t.type==='gremlin')return false;if(t===g.p&&boon('ghost',t))return false;h.armed=false;if(t===g.p){const damage=Math.max(1,Math.round((8-wornBonus('trapGuard',t))*(1-.3*benefit90('jaws')))),duration=2-wornBonus('trapDuration',t);const trapName=h.gremlin?"Jaw trap":"Mining trap";if(hurtPlayer(damage,trapName)){if(!boonShield(t)){t.rootUntil=g.turn+duration+1;log(`${trapName}: ${damage} damage; movement restricted for ${duration} turn${duration===1?'':'s'}.`);}else log("Borrowed Life breaks the trap’s restraint.");}}else{hurt107(t,8,h.owned,'Trap');if(t.hp>0&&!t.boss)t.rootUntil=Math.max(t.rootUntil||0,g.turn+2);if(g.visible[key(t.x,t.y)])log(monsterName(t)+(h.gremlin?' triggers a jaw trap.':' triggers a mining trap.'));}return true;}
+function triggerTrap(h,t){if(!h?.armed||h.gremlin&&t.type==='gremlin')return false;if(t===g.p&&boon('ghost',t))return false;if(h.gremlin)emit110('snap',h);h.armed=false;if(t===g.p){const damage=Math.max(1,Math.round((8-wornBonus('trapGuard',t))*(1-.3*benefit90('jaws')))),duration=2-wornBonus('trapDuration',t);const trapName=h.gremlin?"Jaw trap":"Mining trap";if(hurtPlayer(damage,trapName)){if(!boonShield(t)){t.rootUntil=g.turn+duration+1;log(`${trapName}: ${damage} damage; movement restricted for ${duration} turn${duration===1?'':'s'}.`);}else log("Borrowed Life breaks the trap’s restraint.");}}else{hurt107(t,8,h.owned,'Trap');if(t.hp>0&&!t.boss)t.rootUntil=Math.max(t.rootUntil||0,g.turn+2);if(g.visible[key(t.x,t.y)])log(monsterName(t)+(h.gremlin?' triggers a jaw trap.':' triggers a mining trap.'));}return true;}
 function playerTrap(){step107(g.p);snare103();let h=hazardAt(g.p.x,g.p.y);if(h?.kind==='trap')triggerTrap(h,g.p);}
 function hazardTurn(){let p=g.p;if(g.city)g.hazards=g.hazards.filter(h=>!h.removeAt||h.removeAt>g.turn);for(const e of g.enemies){if(e.hp<=0)continue;if(e.companionVenom>0){e.companionVenom--;environmentalHit(e,2,true);if(e.hp<=0)continue;}if(e.bleedTurns>0){e.bleedTurns--;environmentalHit(e,e.bleed||1,true);if(!e.bleedTurns)e.bleed=0;}if(e.corrosion>0)e.corrosion--;}
  for(const h of g.hazards)if(!h.spent&&h.due!=null&&h.due<=g.turn)resolveHazard(h);
@@ -3378,7 +3651,7 @@ function canSwap(e,a){if(e?.boss||a?.boss)return false;if(!e||!a||g.turn<(e.root
 function creatureFree(t,p,e){if(e?.boss)return bossFits(g,e,t);if(!pass(t.x,t.y)||same(t,p)||same(t,g.entrance)||same(t,g.stairs)||npcAt(t.x,t.y))return false;if(e&&!e.boss&&!e.forced107&&!e.charging101&&g.fields.some(f=>same(f,t)&&['fire','grassfire'].includes(f.kind)))return false;const a=actor(t.x,t.y);return !a||canSwap(e,a);}
 function moveCreature(e,t){const oldDistance=dist(e,g.p);if(e.hp<=0||g.turn<(e.rootUntil||0)||!t||!creatureFree(t,g.p,e))return false;const destination=pos(t.x,t.y),a=e.boss?null:actor(t.x,t.y);if(a){if(dist(e,t)!==1||!canSwap(e,a))return false;const old=pos(e.x,e.y);a.x=old.x;a.y=old.y;swappedThisTurn.add(e);swappedThisTurn.add(a);displacedThisTurn.add(a);const aroute=hunterRoutes.get(a);if(aroute&&aroute.steps.length&&same(aroute.steps[0],old))aroute.steps.shift();else if(aroute)aroute.steps=[];const n=g.enemies.find(n=>n.type==='nest'&&n.hp>0&&n.id===a.spawnedBy);if(n&&!a.guardian&&!inRoom(a,n.room))a.leftNestRoom=true;}
  const trail=g.city&&e.type==='gremlin'&&!e.tamed&&!a?pos(e.x,e.y):null;
- e.x=destination.x;e.y=destination.y;step107(e);reaction101(e,oldDistance);if(e.hp<=0)return true;
+ stride112(e,destination);e.x=destination.x;e.y=destination.y;step107(e);reaction101(e,oldDistance);if(e.hp<=0)return true;
  if(trail){
   e.trailSteps=(e.trailSteps??(e.id%5))+1;
   if(e.trailSteps>=(e.recruit?12:8)&&leaveJawTrap(trail))e.trailSteps=0;
@@ -3987,7 +4260,7 @@ function deliverReward(s){
 // 'house' uses only local game art, never requests an ad or earns revenue.
 const rewardConfig={mode:'house',publisher:''};
 const houseMode=rewardConfig.mode==='house';
-$('promoNotice').textContent=houseMode?'v1.10 · Optional trader promos are local previews. No advertising network is loaded. Progress is stored in this browser. Export your save before changing devices or clearing site data.':'v1.10 · Merchant and Djinn rewards are optional. Progress is stored in this browser.';
+$('promoNotice').textContent=houseMode?'v1.10.2 · Optional trader promos are local previews. No advertising network is loaded. Progress is stored in this browser. Export your save before changing devices or clearing site data.':'v1.10.2 · Merchant and Djinn rewards are optional. Progress is stored in this browser.';
 let rewardSession=null;
 if(!houseMode&&/^ca-pub-\d{16}$/.test(rewardConfig.publisher)&&['test','live'].includes(rewardConfig.mode)){
  window.adsbygoogle=window.adsbygoogle||[];
@@ -4425,7 +4698,8 @@ function mineLights(){
     gradient.addColorStop(1,'rgba(0,0,0,0)');
     lights.push({x,y,radius,gradient});
   }
-  light(g.p,105,'#ffe2ac36','#ffdbac12');
+  if(g.deep)light(g.p,110,['#69d7e92d','#cddc8423','#ae9bfa30'][g.floor-7],'#90b9ba0e');
+ else light(g.p,105,'#ffe2ac36','#ffdbac12');
   for(const h of g.hazards)if(!h.spent&&h.kind==='lantern')light(h,86,'#ffad29b8','#f68a1b49');
   for(const f of g.fields)if(f.kind==='fire'||f.kind==='grassfire')light(f,45,'#ff682454','#f64c2520');
   return lights;
@@ -4596,7 +4870,7 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
  if(replay104===true&&motion.back&&motion.replay&&motion.game===g&&motion.turn===g.turn){
  pan105();motion.replay();return
  }
- fx110.tiles=[];const units104=[];fit92();let p=g.p;cam.x=clamp(p.x-Math.floor(VW/2),0,W-VW);cam.y=clamp(p.y-Math.floor(VH/2),0,H-VH);applyBoardZoom(p);
+ fx110.tiles=[];fx110.coils=g.floor===5&&g.coils?.length&&armyLeader('goblin')?new Map(g.coils.map((t,i)=>[key(t.x,t.y),i+1])):null;const units104=[];fit92();let p=g.p;cam.x=clamp(p.x-Math.floor(VW/2),0,W-VW);cam.y=clamp(p.y-Math.floor(VH/2),0,H-VH);applyBoardZoom(p);
  const display=ctx,z105=boardView.scale,cache=canvas.toDataURL&&slow104()!==2;
  motion.panX=motion.panY=0;
  const extra=cache?Math.ceil(2*z105):0;
@@ -4607,7 +4881,9 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
  ctx.setTransform(1,0,0,1,0,0);rect(0,0,back.width,back.height,'#0a0e10');
  ctx.setTransform(2*z105,0,0,2*z105,pad-boardView.x*T*2*z105,pad-boardView.y*T*2*z105)
  }
- const cityArt=g.city&&cityReady&&mineReady&&artReady,gothic=cityArt||(mineReady&&!g.city),lights=gothic?mineLights():[];rect(0,0,VW*T,VH*T,'#0a0e10');for(let vy=-extra;vy<VH+extra;vy++)for(let vx=-extra;vx<VW+extra;vx++){let x=cam.x+vx,y=cam.y+vy,k=key(x,y),a=vx*T,b=vy*T;if(x<0||x>=W||y<0||y>=H||!g.seen[k])continue;let visible=g.visible[k],t=tile(x,y),wall=t!=='.';if(g.deep)swamp99(a,b,x,y,wall);else if(cityArt)paintCityTile(a,b,x,y,k,wall,lights);else if(gothic)mineTerrain(x,y,a,b,wall,lights);else{rect(a,b,T-1,T-1,wall?'#303a3b':roomTheme(pos(x,y))[1].trim());if(wall){rect(a+2,b+2,28,5,'#475051');rect(a+2,b+8,13,10,'#384344');rect(a+16,b+8,13,10,'#3f4949');rect(a+4,b+21,24,6,'#3a4545');}else{rect(a+((x*7+y*13)%24),b+((x*11+y*5)%24),4,2,'#525a48');rect(a+((x*17+y*3)%25),b+((x*5+y*11)%25),3,2,'#353e35');}if(g.city)cityTile(a,b,x,y,k,wall);if(!wall&&grassAt(x,y))drawGrass(a,b,grassAt(x,y),x,y);}if(wall&&t!=='o')drawFracture(a,b,x,y,k);if(t==='o'){if(g.deep&&['cobalt','sulfur'].includes(g.oreTypes[k]))vein992(a,b,g.oreTypes[k]);else if(cityArt)citySprite(g.oreTypes[k]==='mythril'?33:32,a+1,b,29);else if(gothic&&artReady)paintCell(gothicCell('crystal',g.oreTypes[k]),a+1,b,29);else if(gothic)mineOre(a,b,ORES[g.oreTypes[k]||'iron'].color);else{rect(a+8,b+8,6,17,ORES[g.oreTypes[k]||'iron'].color);rect(a+15,b+5,8,14,ORES[g.oreTypes[k]||'iron'].color);rect(a+21,b+17,5,9,'#587f90');rect(a+10,b+9,3,7,'#b9d2d6');}let progress=g.miningProgress[k]||0;for(let i=0;i<ORE_TURNS;i++)rect(a+4+i*8,b+27,6,3,i<progress?'#f5d182':'#131d23');if(progress)label(`${progress}/${ORE_TURNS}`,a+16,b+23,'#fff3cb',10);}if(cityArt&&same(pos(x,y),g.stairs))cityExit(a,b);else if(gothic&&(same(pos(x,y),g.entrance)||same(pos(x,y),g.stairs)))mineStairs(a,b,same(pos(x,y),g.stairs));else if(same(pos(x,y),g.entrance)){rect(a+4,b+4,24,24,'#202c25');for(let i=0;i<4;i++)rect(a+7+i*3,b+7+i*4,18-i*3,3,'#8fb59b');label('↑',a+16,b+26,'#d0f0d7',13);}if(!gothic&&same(pos(x,y),g.stairs)){rect(a+4,b+4,24,24,'#242b30');for(let i=0;i<4;i++)rect(a+6+i*3,b+6+i*5,20-i*4,3,'#b2a77b');label('↓',a+16,b+28,'#e3c995',13);if(keyLocked()){rect(a+11,b+4,10,8,'#ffd467');rect(a+13,b+6,6,6,'#342a20');rect(a+9,b+10,14,9,'#ffd467');rect(a+15,b+12,2,5,'#342a20');}}oldMark(a,b,x,y,wall);if(g.keep)siege97(a,b,x,y,wall);if(!visible){rect(a,b,T,T,'#090d0eb0');continue;}let w=activeWeapon(p);if((isAlchemist(p)&&p.scanMode?dist(p,pos(x,y))<=scanReach()&&dist(p,pos(x,y))>0&&shotLOS(p,pos(x,y),grassSight(p)):(w.range||w.passive==='reach')&&canShoot(p,pos(x,y),w.range?w.range+(ready101()?.style==='Bow'?2:0):2))){rect(a+2,b+2,2,2,'#e2c37f');rect(a+28,b+2,2,2,'#e2c37f');rect(a+2,b+28,2,2,'#e2c37f');rect(a+28,b+28,2,2,'#e2c37f');}terrain107({x,y},a,b);let camp=campAt(pos(x,y));if(camp&&gothic&&artReady){
+ const cityArt=g.city&&cityReady&&mineReady&&artReady,gothic=cityArt||(mineReady&&!g.city),lights=gothic?mineLights():[];rect(0,0,VW*T,VH*T,'#0a0e10');for(let vy=-extra;vy<VH+extra;vy++)for(let vx=-extra;vx<VW+extra;vx++){let x=cam.x+vx,y=cam.y+vy,k=key(x,y),a=vx*T,b=vy*T;if(x<0||x>=W||y<0||y>=H||!g.seen[k])continue;let visible=g.visible[k],t=tile(x,y),wall=t!=='.';if(g.deep){swamp99(a,b,x,y,wall);
+ if(visible)for(const light of lights)if(Math.abs(a+16-light.x)<light.radius+16&&Math.abs(b+16-light.y)<light.radius+16)rect(a,b,32,32,light.gradient)
+ }else if(cityArt)paintCityTile(a,b,x,y,k,wall,lights);else if(gothic)mineTerrain(x,y,a,b,wall,lights);else{rect(a,b,T-1,T-1,wall?'#303a3b':roomTheme(pos(x,y))[1].trim());if(wall){rect(a+2,b+2,28,5,'#475051');rect(a+2,b+8,13,10,'#384344');rect(a+16,b+8,13,10,'#3f4949');rect(a+4,b+21,24,6,'#3a4545');}else{rect(a+((x*7+y*13)%24),b+((x*11+y*5)%24),4,2,'#525a48');rect(a+((x*17+y*3)%25),b+((x*5+y*11)%25),3,2,'#353e35');}if(g.city)cityTile(a,b,x,y,k,wall);if(!wall&&grassAt(x,y))drawGrass(a,b,grassAt(x,y),x,y);}if(wall&&t!=='o')drawFracture(a,b,x,y,k);if(t==='o'){if(g.deep&&['cobalt','sulfur'].includes(g.oreTypes[k]))vein992(a,b,g.oreTypes[k]);else if(cityArt)citySprite(g.oreTypes[k]==='mythril'?33:32,a+1,b,29);else if(gothic&&artReady)paintCell(gothicCell('crystal',g.oreTypes[k]),a+1,b,29);else if(gothic)mineOre(a,b,ORES[g.oreTypes[k]||'iron'].color);else{rect(a+8,b+8,6,17,ORES[g.oreTypes[k]||'iron'].color);rect(a+15,b+5,8,14,ORES[g.oreTypes[k]||'iron'].color);rect(a+21,b+17,5,9,'#587f90');rect(a+10,b+9,3,7,'#b9d2d6');}let progress=g.miningProgress[k]||0;for(let i=0;i<ORE_TURNS;i++)rect(a+4+i*8,b+27,6,3,i<progress?'#f5d182':'#131d23');if(progress)label(`${progress}/${ORE_TURNS}`,a+16,b+23,'#fff3cb',10);}if(cityArt&&same(pos(x,y),g.stairs))cityExit(a,b);else if(gothic&&(same(pos(x,y),g.entrance)||same(pos(x,y),g.stairs)))mineStairs(a,b,same(pos(x,y),g.stairs));else if(same(pos(x,y),g.entrance)){rect(a+4,b+4,24,24,'#202c25');for(let i=0;i<4;i++)rect(a+7+i*3,b+7+i*4,18-i*3,3,'#8fb59b');label('↑',a+16,b+26,'#d0f0d7',13);}if(!gothic&&same(pos(x,y),g.stairs)){rect(a+4,b+4,24,24,'#242b30');for(let i=0;i<4;i++)rect(a+6+i*3,b+6+i*5,20-i*4,3,'#b2a77b');label('↓',a+16,b+28,'#e3c995',13);if(keyLocked()){rect(a+11,b+4,10,8,'#ffd467');rect(a+13,b+6,6,6,'#342a20');rect(a+9,b+10,14,9,'#ffd467');rect(a+15,b+12,2,5,'#342a20');}}oldMark(a,b,x,y,wall);if(g.keep)siege97(a,b,x,y,wall);if(!visible){rect(a,b,T,T,'#090d0eb0');continue;}let w=activeWeapon(p);if((isAlchemist(p)&&p.scanMode?dist(p,pos(x,y))<=scanReach()&&dist(p,pos(x,y))>0&&shotLOS(p,pos(x,y),grassSight(p)):(w.range||w.passive==='reach')&&canShoot(p,pos(x,y),w.range?w.range+(ready101()?.style==='Bow'?2:0):2))){rect(a+2,b+2,2,2,'#e2c37f');rect(a+28,b+2,2,2,'#e2c37f');rect(a+2,b+28,2,2,'#e2c37f');rect(a+28,b+28,2,2,'#e2c37f');}terrain107({x,y},a,b);let camp=campAt(pos(x,y));if(camp&&gothic&&artReady){
   paintCell(gothicCell('camp'),a,b,32);
   if(camp.used)rect(a,b,32,32,'#171425a8');
  }else if(camp){rect(a+2,b+2,28,28,camp.used?"#353a34":"#5c4a32");drawIcon("camp",a+2,b+2,28,camp.used?"neutral":"leather");}let h=hazardAt(x,y);
@@ -4618,9 +4894,16 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
    }else if(gothic)mineHazard(h,a,b);
    else drawHazardIcon(h,a,b);
  }
- if(g.floor<=3&&slow104()!==2){
+ if(g.floor<=9&&slow104()!==2){
  const c=at107({x,y}),field=g.fields.find(t=>t.x===x&&t.y===y&&t.kind.includes('fire'))||g.fields.find(t=>t.x===x&&t.y===y),plant=grassAt(x,y),web=web103({x,y});
- if(c||field||plant||web||h||camp)fx110.tiles.push({x,y,c,field,plant,web,h:h?.kind,camp});
+ const city=g.floor>=4&&!g.deep,canal=city&&g.water?.[k],bridge=city&&g.bridges?.[k],zone=city&&districtAt(x,y);
+ const face=city&&wall&&!canal&&tile(x,y+1)==='.'&&(x+y)%3===0;
+ const coil=city&&wall&&fx110.coils?.get(k),gate=g.floor===6&&y===55&&x===38;
+ const n=g.deep?(Math.imul(x,47839)^Math.imul(y,89767))>>>0:0;
+ const edge=g.deep&&wall&&tile(x,y+1)==='.',vent=edge&&g.floor===8&&n%5===1,sigil=edge&&(g.floor===9?n%3===0:n%5===0);
+ const damp=g.deep&&!wall&&g.floor===7&&n%3===0,fog=g.deep&&!wall&&mist99({x,y})?g.mist[k]:0;
+ const ash=g.floor===6&&!wall&&y>=40&&(x*3+y)%5===0;
+ if(c||field||plant||web||h||camp||canal||face||coil||gate||ash||vent||sigil||damp||fog)fx110.tiles.push({x,y,fog,damp,vent,sigil,ash,c,field,plant,web,h:h?.kind,camp,zone,face,canal,bridge,coil,gate,trap:h?.gremlin&&h.armed});
  }
  let burning=false;
  for(const field of g.fields){
@@ -4639,7 +4922,7 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
  ctx.beginPath();ctx.moveTo(a+2,b+2);ctx.lineTo(a+30,b+30);ctx.moveTo(a+30,b+2);ctx.lineTo(a+2,b+30);ctx.stroke()
  }if(burning){
  const surf=fx110.tiles[fx110.tiles.length-1];
- if(g.floor<=3&&slow104()!==2&&spillReady&&surf&&surf.x===x&&surf.y===y&&!lootAt(x,y)&&!camp&&!npcAt(x,y)&&!rackAt102({x,y})&&!stairAt({x,y})&&!(g.leaf?.x===x&&g.leaf.y===y)){
+ if(g.floor<=9&&slow104()!==2&&!(h?.gremlin&&h.armed)&&!sameDrop111(x,y)&&spillReady&&surf&&surf.x===x&&surf.y===y&&!lootAt(x,y)&&!camp&&!npcAt(x,y)&&!rackAt102({x,y})&&!stairAt({x,y})&&!(g.leaf?.x===x&&g.leaf.y===y)){
  surf.liveFire=true;
  const front=fx110.events.find(e=>e.kind==='ignite'&&e.x===x&&e.y===y)||fx110.events.find(e=>e.kind==='lamp'||e.kind==='blast');
  surf.delay=front?front.start+(front.kind==='ignite'?0:Math.min(6,dist(front,surf))*48):0;
@@ -4651,7 +4934,7 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
   rect(a,b,T,T,'#502e1399');citySprite(15,a,b);
  }else if(g.stairLock?.drop&&same(g.stairLock.drop,{x,y})){
   rect(a+1,b+1,30,30,'#2b210d');rect(a+4,b+9,12,13,'#ffda59');rect(a+7,b+12,6,7,'#2b210d');rect(a+15,b+14,14,4,'#ffda59');rect(a+21,b+17,3,4,'#ffda59');rect(a+26,b+17,3,6,'#ffda59');
- }let npc=npcAt(x,y);if(npc){let type=npc.type==='djinn'?'djinn':'merchant';if(gothic&&artReady)paintCell(gothicCell(type),a,b,32);else{rect(a+2,b+2,28,28,'#172327');drawIcon(type,a+3,b+3,26,type);}}let e=actor(x,y);if(e?.boss)e=null;const unit104=()=>{if(e&&e.type==='nest'){if(gothic&&artReady)paintNest(e,a,b);else{let c=defs[e.species].color;rect(a+3,b+12,26,13,'#544c35');rect(a+6,b+9,20,16,'#77734d');for(let [dx,dy] of [[7,10],[15,7],[20,15]]){rect(a+dx,b+dy,7,10,c);rect(a+dx+2,b+dy+1,3,3,'#d8d8a5');}}label(String(nestStage(e)+1),a+9,b+9,['#f4d49a','#e1b66e','#df966a','#f27d73','#ed8dc5','#e0a5ff'][Math.min(5,nestStage(e))],10);rect(a+4,b+28,24,2,'#472d2c');rect(a+4,b+28,Math.max(1,24*e.hp/enemyStats(e).hp),2,'#e18c72');}else if(e){let d=enemyStats(e),c=d.color;if(naga99[e.type])snake99(e,a,b);else if(cityArt&&cityPortrait(e)!=null)paintCityUnit(e,a,b);else if(citySpecies.includes(speciesOf(e))){drawCityUnit(e,a,b);if(shieldWall(e)){rect(a+2,b+15,12,12,'#174666');drawIcon('shield',a+2,b+15,12,'steel');}if(e.commandTitle){rect(a+9,b+17,14,8,'#503322');rect(a+11,b+19,10,2,'#ffe49c');rect(a+13,b+22,6,2,'#ffe49c');}}else if(gothic&&artReady&&gothicCells.has(e.type)){
+ }let npc=npcAt(x,y);if(npc){let type=npc.type==='djinn'?'djinn':'merchant';if(gothic&&artReady)paintCell(gothicCell(type),a,b,32);else{rect(a+2,b+2,28,28,'#172327');drawIcon(type,a+3,b+3,26,type);}}let e=actor(x,y);if(e?.boss)e=null;const unit104=()=>{if(e&&e.type==='nest'){if(gothic&&artReady)paintNest(e,a,b);else{let c=defs[e.species].color;rect(a+3,b+12,26,13,'#544c35');rect(a+6,b+9,20,16,'#77734d');for(let [dx,dy] of [[7,10],[15,7],[20,15]]){rect(a+dx,b+dy,7,10,c);rect(a+dx+2,b+dy+1,3,3,'#d8d8a5');}}label(String(nestStage(e)+1),a+9,b+9,['#f4d49a','#e1b66e','#df966a','#f27d73','#ed8dc5','#e0a5ff'][Math.min(5,nestStage(e))],10);rect(a+4,b+28,24,2,'#472d2c');rect(a+4,b+28,Math.max(1,24*e.hp/enemyStats(e).hp),2,'#e18c72');}else if(e){let d=enemyStats(e),c=d.color;if(naga99[e.type])snakeBody112(e,a,b);else if(cityArt&&cityPortrait(e)!=null){ctx.save();cityPose111(e,a,b,32);paintCityUnit(e,a,b);ctx.restore()}else if(citySpecies.includes(speciesOf(e))){drawCityUnit(e,a,b);if(shieldWall(e)){rect(a+2,b+15,12,12,'#174666');drawIcon('shield',a+2,b+15,12,'steel');}if(e.commandTitle){rect(a+9,b+17,14,8,'#503322');rect(a+11,b+19,10,2,'#ffe49c');rect(a+13,b+22,6,2,'#ffe49c');}}else if(gothic&&artReady&&gothicCells.has(e.type)){
   const size104=e.type==='worker'?24:29;if(!sprite104(e,a+(32-size104)/2,b+28-size104,size104))paintMineUnit(e.type,a,b);
  }else if(e.boss){drawIcon('boss',a+2,b+4,28,'boss');}else if(gothic&&['worker','soldier','spider'].includes(e.type))mineCreature(e,a,b);else if(antType(e.type)){drawAnt(e,a,b);}else if(d.range){drawRangedEnemy(e,a,b,c);}else if(e.type==='spider'){
   for(let side of [-1,1])for(let j=0;j<4;j++){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a+16,b+14+j*2);ctx.lineTo(a+16+side*8,b+8+j*4);ctx.lineTo(a+16+side*13,b+11+j*4);ctx.stroke();}rect(a+11,b+12,10,12,c);rect(a+13,b+8,6,7,c);rect(a+13,b+9,2,2,'#ffb3a1');rect(a+18,b+9,2,2,'#ffb3a1');
@@ -4686,7 +4969,7 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
  }
  }
  if(cache){ctx=display;pan105()}
- motion.replay=()=>{floor110();for(const paint of units104)paint();drawLargeBoss();hands104();animate107();burst110();for(const e of g.enemies){if(e.hp<=0||!e.windup)continue;for(const t of e.windup.cells){if(!g.visible[key(t.x,t.y)])continue;let x=(t.x-cam.x)*T,y=(t.y-cam.y)*T;rect(x+1,y+1,T-2,T-2,'#e95a514f');ctx.strokeStyle='#ff7667';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,T-4,T-4);label('!',x+25,y+13,'#ffb6a1',14);}if(unitVisible(e)){ctx.strokeStyle='#ff9c83';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);for(const t of e.windup.cells){if(!g.visible[key(t.x,t.y)])continue;ctx.beginPath();ctx.moveTo((e.x-cam.x+.5)*T,(e.y-cam.y+.5)*T);ctx.lineTo((t.x-cam.x+.5)*T,(t.y-cam.y+.5)*T);ctx.stroke();}ctx.setLineDash([]);}}draw103();for(const b of g.blasts||[]){if(g.floor<=3&&slow104()!==2&&fx110.time>320||b.turn!==g.turn||motion104.action?.kind==='throw'&&motion104.progress<.72)continue;for(const t of b.cells){if(!g.visible[key(t.x,t.y)])continue;let x=(t.x-cam.x)*T,y=(t.y-cam.y)*T;ctx.globalAlpha=.35;rect(x+2,y+2,T-4,T-4,b.color);ctx.globalAlpha=1;ctx.strokeStyle=b.color;ctx.strokeRect(x+3,y+3,T-6,T-6);
+ motion.replay=()=>{floor110();for(const paint of units104)paint();drawLargeBoss();hands104();animate107();burst110();for(const e of g.enemies){if(e.hp<=0||!e.windup)continue;for(const t of e.windup.cells){if(!g.visible[key(t.x,t.y)])continue;let x=(t.x-cam.x)*T,y=(t.y-cam.y)*T;rect(x+1,y+1,T-2,T-2,'#e95a514f');ctx.strokeStyle='#ff7667';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,T-4,T-4);label('!',x+25,y+13,'#ffb6a1',14);}if(unitVisible(e)){ctx.strokeStyle='#ff9c83';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);for(const t of e.windup.cells){if(!g.visible[key(t.x,t.y)])continue;ctx.beginPath();ctx.moveTo((e.x-cam.x+.5)*T,(e.y-cam.y+.5)*T);ctx.lineTo((t.x-cam.x+.5)*T,(t.y-cam.y+.5)*T);ctx.stroke();}ctx.setLineDash([]);}}draw103();for(const b of g.blasts||[]){if(g.floor<=9&&slow104()!==2&&fx110.time>320||b.turn!==g.turn||motion104.action?.kind==='throw'&&motion104.progress<.72)continue;for(const t of b.cells){if(!g.visible[key(t.x,t.y)])continue;let x=(t.x-cam.x)*T,y=(t.y-cam.y)*T;ctx.globalAlpha=.35;rect(x+2,y+2,T-4,T-4,b.color);ctx.globalAlpha=1;ctx.strokeStyle=b.color;ctx.strokeRect(x+3,y+3,T-6,T-6);
  if(gothic){
    ctx.save();ctx.shadowColor=b.color;ctx.shadowBlur=5;
    for(let i=0;i<7;i++){
@@ -4695,6 +4978,8 @@ function draw(replay104=false){if(!g)return;frame104();clock110();loop104();
    }
    ctx.restore();
  }}}for(const h of g.hazards){if(h.spent||h.due==null)continue;for(const t of h.cells||[]){if(!g.visible[key(t.x,t.y)])continue;let x=(t.x-cam.x)*T,y=(t.y-cam.y)*T;rect(x+1,y+1,T-2,T-2,'#f1a34e55');ctx.strokeStyle='#ffc064';ctx.lineWidth=2;ctx.strokeRect(x+3,y+3,T-6,T-6);label('!',x+16,y+19,'#ffe1a0',15);}}if(aim){for(let y=0;y<VH;y++)for(let x=0;x<VW;x++){let t=pos(cam.x+x,cam.y+y);if(!canThrow(t))continue;let h=hazardAt(t.x,t.y);let risky=(['bomb','incendiary'].includes(aim)&&areaCells(t).some(c=>same(c,p)))||(aim==='stone'&&h&&['pillar','deposit'].includes(h.kind)&&hazardCells(h).some(c=>same(c,p)));ctx.strokeStyle=risky?'#e08373':'#8fcbe0';ctx.lineWidth=2;ctx.strokeRect(x*T+3,y*T+3,T-7,T-7);}}for(const sh of g.shots||[]){if(sh.turn!==g.turn)continue;if(!g.visible[key(sh.a.x,sh.a.y)]&&!same(sh.b,p))continue;ctx.save();
+ if(g.deep&&slow104()!==2&&sh.color==='#c6fa59'){dart112(sh);ctx.restore();continue}
+ if(shot111(sh)){ctx.restore();continue}
  if(slow104()!==2&&sh.color!=='#68deff'&&g.visible[key(sh.a.x,sh.a.y)]){
  flight104(sh.a,sh.b,sh.color==='#8fe6cf'?'scan':'shot',sh.color);ctx.restore();continue}
  if(gothic){ctx.shadowBlur=7;ctx.shadowColor=sh.color;ctx.lineCap='round';}
@@ -4833,7 +5118,7 @@ function showFloorMap(){if(!g||view!=='game'||dialog)return;openDialog('Floor '+
   if(boon('thread')){$('threadDown').onclick=()=>{threadHome=false;paint();};$('threadUp').onclick=()=>{threadHome=true;paint();};}$('zoomOut').onclick=()=>zoom(z-1);$('zoomIn').onclick=()=>zoom(z+1);c.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,id:e.pointerId};});c.addEventListener('pointercancel',()=>{down=null;});c.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down=null;return;}down=null;let r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width),y=Math.floor((e.clientY-r.top)*H/r.height);if(!inside(x,y)||!g.seen[key(x,y)])return;let i=g.markers.findIndex(m=>m.x===x&&m.y===y);if(i>=0)g.markers.splice(i,1);else g.markers.push({x,y});save();paint();});zoom(1);paint();}
 function showLegend(){let groups=[['Weapons',[['spear','silver','Silver watch spear'],['pistol','silver','Silver spark pistol'],['axe','mythril','Mythril siege axe'],['rifle','mythril','Mythril pressure rifle'],['sword','mythril','Goblin’s Bane'],['sword','iron','Iron sword'],['sword','steel','Steel sword'],['dagger','steel','Dagger'],['claws','iron','Claws'],['mace','iron','Mace'],['hammer','steel','Hammer'],['axe','iron','Battle axe'],['spear','steel','Spear'],['pistol','iron','Pistol'],['bow','iron','Bow'],['rifle','steel','Rifle']]],['Armor & accessories',[['body','leather','Leather armor'],['body','iron','Iron armor'],['shield','iron','Shield'],['helmet','iron','Helmet'],['gauntlets','leather','Gauntlets'],['boots','iron','Boots'],['ring','ring','Ring']]],['Supplies & treasure',[['tonic','tonic','Healing tonic'],['cell','cell','Alchemist scanner (fixed left hand)'],['bomb','bomb','Blast bomb'],['flash','flash','Flash charge'],['antidote','antidote','Antidote'],['cell','cell','Energy cell'],['incendiary','incendiary','Lamp-oil bomb'],['corrosive','corrosive','Corrosive charge'],...MAGIC_IDS.map(id=>[supplyCategory(id)==='runes'?'rune':'tonic',id,supplies[id].name]),['coin','ring','Gold'],['crystal','iron','Minerals'],['ammo','iron','Rounds'],['arrow','iron','Arrows'],['chest','neutral','Cache']]],['Rooms & recovery',[['camp','leather','Abandoned camp · step onto it to rest'],['chest','neutral','Storage · early equipment'],['crystal','iron','Mining chamber · extra veins'],['leaf','leaf','Quiet cavern · starts empty'],['shield','guardian','Nest chamber · defenders'],['merchant','merchant','Trading chamber · both traders']]],['Mine hazards',[['oil','oil','Oil · ignitable'],['lantern','lantern','Lantern · throw stone to ignite oil'],['deposit','deposit','Deposit · stone triggers delayed blast'],['pillar','pillar','Support · stone triggers collapse'],['trap','trap','Armed trap'],['trapOpen','trapOpen','Disarmed trap'],['fire','fire','Burning ground · damages you each turn'],['venom','venom','Poison pool']]],['Creatures & characters',[['crosshair','crosshair','Ranged · cyan diamond'],['shield','guardian','Guardian · gold border'],['drop','drop','Bleeding'],['leaf','leaf','Feeding'],['crystal','iron','Mining'],['stun','stun','Stunned'],['boss','boss','The Ant Queen'],['merchant','merchant','Merchant'],['djinn','djinn','Djinn']]]];openDialog('Field guide · Icon legend',`<h3>Sunken City · floors 4–6</h3>${cityGuide()}<p>Enter Gremlin Shanty Town on floor 4. In Goblin City on floor 5, seek the Archmage in the northern Storm Court and the Potion Master at the Gremlin Potion Factory. The King defends the Goblin Stronghold on floor 6.</p><p>Floor 5 thieves wear red masks and steal one spare item at close range. Chase the gold sack. A slain thief drops the item and may leave a live trap. Check Map and disarm traps with a stone.</p><p>Blue goblins rally around scouts. A cyan border marks paired guards, who take 30% less damage. The rear guard can thrust through the front rank. Draw them apart with stones to remove their protection. A blue standard grants nearby allies with a gold dot +2 damage. Crossbows fire past guards. Move off red targets before the next turn. A shield bash can push you onto the second red tile, even into a trap. Defeat the goblin leader to send troops marked ! into retreat for five turns. Purple mages on floors 5–6 mark lightning strikes in red. Orange gremlins throw fire, venom and acid, lay traps and trigger hazards. Scouts can disarm traps. Gremlins need two uncontested turns to take a blue flag. Trolls heal 5 HP per turn and defend their vaults. Goblin Mage scans unlock silver smithing at 3, mythril at 12 and Goblin’s Bane at 24. The floor 6 beacon allows extraction or descent.</p><p class="notice">Loot uses a muted green frame; destructible hazards use an amber frame. Silver is white, mythril is turquoise, steel is blue-gray, iron is muted gray, and leather is warm brown. Icons match your equipment sheet.</p>${groups.map(([name,entries])=>`<h3 class="section">${name}</h3><div class="legendgrid">${entries.map(([t,p,n])=>`<div class="legenditem">${iconSVG(t,p)}<span>${n}</span></div>`).join('')}</div>`).join('')}<h3 class="section">Combat markings</h3><div class="legendgrid"><div class="legenditem"><span class="markdemo attackdemo"></span>Amber edge: attacked this turn</div><div class="legenditem"><span class="markdemo winddemo">!</span>Red edge: preparing special</div><div class="legenditem"><span class="markdemo hazarddemo">!</span>Orange tile: delayed hazard</div><div class="legenditem"><span class="markdemo" style="color:#ffe0a1;border:1px solid #ffe0a1">★★</span>Elite miniboss</div><div class="legenditem"><span class="markdemo">4</span>Brood tier</div><div class="legenditem"><span class="markdemo hpDemo"></span>Remaining creature health</div></div><p class="notice">Use Throw stone to activate hazards from up to five tiles away. Walking across an intact fixture is safe unless a trap or active hazard is present. On city floors the map also shows army strength and any marked command posts.</p><button class="full section" data-act="instructions">Full gameplay instructions</button>`,'legend');}
 
-function help(){openDialog('How to play',`<p>Pinch the board or tap Zoom to cycle between 1×, 1.5× and 2×. Zoom follows your character and costs no turns.</p><p><strong>Stone throwing:</strong> Tap Throw stone, then a highlighted tile within five steps. Unlimited stones activate hazards or distract creatures. A direct hit on a hostile creature provokes it to pursue you and attack for up to 16 turns (without dealing damage); guardians may leave their chamber while provoked. Amber ↓ stairs lead down and green ↑ stairs lead up. Each time you step onto stairs, arrive on another floor or resume on stairs, choose whether to travel or stay. Tap your character to reopen the choice. The green exit on your starting floor returns you to the shelter.</p><p><strong>City traps</strong> · Watch for red teeth on bridge planks, gear and keys. Gremlins ignore jaw traps and leave armed ones while marching and when killed. Throw a stone at an unoccupied trap to disarm it. A second stone resets it. Traps left by movement or death expire after 20 turns. Bridge traps stay disarmed until reset.</p><p> Floors 4 and 5 each have a separate stair key. Check the map for two command posts. Leaders send weaker recruits from their posts and through market tunnels. Killing a leader stops that faction’s reinforcements on this floor. On floors 4 and 5 one leader holds the key. On floor 6 the King heals his loyal guard every three turns. Walk over the dropped key to unlock the nearby landing stairs permanently for this expedition. If your companion stands on the stairs, tap the tile to swap places. Camps prompt you on entry. Tap adjacent NPCs to trade. Lanterns, deposits and pillars are walkable.</p><p><strong>Plant cover</strong> — The Alchemist and mobile creatures have a 50% chance to evade direct attacks in intact grass or crimson ferns. The Alchemist can hide and sprint through either plant. The Armorer tramples both. Fire destroys cover. Blasts, traps, poison and burning ground still cause damage.</p><p><strong>Pack and consumables:</strong> Potions provide timed effects, rune stones change positioning or terrain, and devices create tactical opportunities. Select a category in Pack or Use. Targeted items highlight valid tiles; cancel without spending them. The Equipment tab lists every piece you own.</p><p><strong>Order III · The Labyrinth</strong> · After the King falls, descend or use the beacon. Scan six Naga to unlock inverted venom for both brothers. On floor 9, Father’s treated stones are available even without the research. Use Venom at range up to five tiles. Stack four doses and retreat. The Serpent moves twice and warns before biting. Stillwater prevents poisoning and fume damage.</p><p><strong>Alchemist bonding:</strong> Scan a normal creature, tap it again, confirm Bond. Your companion fights in Assist mode, stays close in Follow mode, and can be directed to attack a sampled enemy. Tap its green outline or companion bar to manage it. Build the Silver scanner relay for Order 2 and Twin mythril cores for two companions. Heal individually with tonics or together at camp. Companions travel between floors but leave after extraction or death.</p><p><strong>Whole-number combat:</strong> HP, armor, damage, healing and penetration are rounded to the nearest whole point, with percentage chances displayed as whole percentages. Scaling rates and spawn timing retain their internal precision.</p><p><strong>Equipment progression:</strong> All looted gear with an attribute requirement needs two more points than before. Expedition-issued weapons remain usable at level one. Rings without requirements remain unrestricted. Leveling grants two permanent-for-this-run points; the Attributes screen lists nearby equipment unlocks from your pack.</p><p><strong>Monster difficulty:</strong> Elites have stronger attacks and more health than ordinary creatures. Look for their gold markings and plan a retreat before engaging.</p><p><strong>Djinn</strong> · Choose up to three of four wishes per floor. Each requires a separate optional ad. Magic ends on death or extraction. View bound pacts in your Pack.</p><p><strong>Invasive ants:</strong> Floor 2 introduces a worker colony near the descending stairs. Workers and soldiers are allied with each other and the Ant Queen, but attack both brothers and other species, including nests. They never hatch guardians. Floor 3 introduces soldier nests. Workers, soldiers, both kinds of ant nest and the Ant Queen share one Ants research track. Ant reproductive suppression reduces both kinds of nest production and the Ant Queen’s creation of new nests by 30%, 60% and 90% at ranks I–III. Ironbacks appear as scattered individuals, never in nests. Destroying a colony stops its hatches; surviving ants remain dangerous. Ants killed by rivals give no player XP or gold.</p><p><strong>Two brothers:</strong> Armorer mines and fights. Alchemist preserves grass, scans living creatures and nests for one species sample each; fallen creatures yield no samples. Tap the mode button on the HUD to switch between Scan and Melee or Shoot, depending on the equipped right-hand weapon. The Alchemist can equip one-handed melee weapons and pistols (including enhanced pistols); his left hand is reserved for the scanner. Scanner range 4, costs 5 energy (Intelligence reduces cost), one scan per individual. Bank samples when an expedition ends; species research upgrades cost samples only (3, 12, 36 per rank for standard research). Scan knowledge persists even on death. Both brothers gain damage, protection, hatch suppression and attack recovery from research. Unresearched creatures attack every turn. Nests hatch every 8/7/6 turns before research. Four scans unlock damage estimates for that species. Scanning Crawlers or Quillbacks irritates them, including elite herbivores. They investigate the scan location and retaliate. Spiders and Spitters prefer nearby reachable prey but otherwise hunt the player, briefly remembering the last seen position.</p><p><strong>Winding mines:</strong> New floors have a winding main tunnel with 15 irregularly spaced themed chambers, including branching dead ends and occasional cracked-wall shortcuts. The Ant Queen has an enlarged cavern. Three non-respawning elite minibosses with 50% higher maximum health, direct damage and armor than their ordinary brood tier, and double base XP and gold. They use special attacks slightly more often than normal creatures, and new floors place them at least 32 walking steps from the entrance and beyond 45% of the walking distance to the stairs where possible. Double gold stars and a gold border identify them. Original chamber elites are passive toward the player until attacked (including damaging hazards or combat supplies), or scanned if they are a Crawler or Quillback; they return home when pursuit ends. Each of the three original elites carries one fixed enhanced item. A worker or soldier ant that lands the killing blow on an elite inherits its gear and becomes an elite, retaining its caste, hostility, and existing injuries. A promoted ant can carry multiple inherited items but never stacks the stat bonus or creates extra gear. All floors roll +1 (65%), +2 (25%), +3 (8%), +4 (2%). Enhancement ranks add linearly: +1 = 1, +2 = 2, +3 = 3, +4 = 4. Legacy higher ranks remain valid but use linear bonuses. Weapons add this to base damage per strike; armor-bearing gear adds it to armor. Equipment without damage or armor adds the same number of percentage points to its existing positive evasion, block, accuracy or critical chance (including shield projectile deflection). Penetration, other secondary stats on damage/armor gear, requirements, attack count, range, permanent mastery and fixed passives are unchanged. Enhanced items show a gold frame and +rank. Shield projectile deflection is capped at 95%. Gear preservation keeps the exact enhancement. Miniboss XP has no level-gap penalty. The Ant Queen remains a distinct boss encounter on floor three, with shared Ants research benefits. New floor loot and population budgets are smaller; Floor 1 has 13–20 healing tonics, other floors 12–19. Two early Floor 1 tonics remain prioritized.</p><button class="full" data-act="legend">Illustrated icon legend</button><p><strong>Mine hazards:</strong> Use the Throw stone control (unlimited, five walking tiles) to shatter lanterns, prime deposits and supports, or reset/disarm traps. Orange warning tiles resolve after your next action. Dark oil slicks burn for five turns once ignited. Flames spread through grass and ferns. Red-edged flames damage anyone standing on them. A warning triangle marks fire beneath a creature or item. Aim a stone at a trap to toggle it. Creatures may investigate noise or avoid flames. The Ant Queen on Floor 3 can be killed normally. Once encountered, she generates alternating worker and soldier nests every three turns before research. Destroying nests and researching reproduction reduce the swarm; she can heal by devouring nearby ordinary ants (not promoted elites). Killing her stops new nest creation, but existing nests still hatch.</p><p><strong>Vegetation</strong> — Grass and crimson ferns block sight and shots. Crawlers eat ferns and Quillbacks eat green grass. Grazed plants grow back. Trampling clears them permanently. The Alchemist can research better vision through vegetation.</p><p><strong>Weapon mastery:</strong> permanent shelter upgrades are organized into General, Armorer and Alchemist trees. Armorer weapon and armor upgrades cost gold and substantial iron, with copper for advanced work; purchased ranks apply automatically. Leatherwork improves evasion and venom-resistant lining can prevent new poison. Chainmail reduces melee damage; plate improves all-purpose armor; shield bracing improves projectile deflection. Helmet padding reduces damage from collapsing supports and combustible deposits, gauntlets improve accuracy and melee crit, and boots reduce trap damage and eventually shorten immobilization. Only equipped eligible gear receives bonuses. The Alchemist unlocks silver smithing at 3 different Goblin Mage scans, mythril crafting at 12 and the mythril sword Goblin’s Bane at 24. Scans are cumulative. The Armorer collects silver and mythril from market caches and veins on floors 4–6. Defeat the Goblin King to open the floor 6 beacon. The number beside a creature shows its brood tier. The bar shows its health. Cyan diamond = ranged, gold border = guardian, ! = special windup; amber outline = attacked this turn. Same-species creatures can swap only away from active player combat; idle hunters disperse to lightly populated rooms. Defenders stay in their nest room. <strong>New combat:</strong> Hold the center button to learn your technique. Hold an enemy to inspect it without spending a turn. Swords parry and axes cleave, daggers/claws bleed; maces/hammers stagger; spears reach two tiles; shields may riposte after melee blocks. Red outlined ! tiles warn of next-turn specials. Move away or stagger the attacker. Two gold stars and a gold outline mark minibosses. Three distinct elite species inhabit separate rooms on every new floor. They have 50% higher maximum health, direct damage and armor, and double base XP and gold rewards; elite XP is not reduced by level difference. A promoted ant carries the original loot until defeated and is marked by the same double gold stars. They do not respawn. Single stars mark older elites. <strong>Mining hazards:</strong> attack cracked pillars or combustible deposits in melee or at range; deposits damage both sides in a 3 × 3 area and supports collapse directionally after a warning turn. Bombs also activate them. Oil ignites from bombs or nearby fire; traps hurt and immobilize whoever steps on them, then remain disarmed until reset. Lamp-oil bombs leave fire, corrosive charges weaken armor.</p><p><strong>Move:</strong> tap an adjacent tile or use arrow buttons / keyboard. Tap a revealed empty floor tile to walk there. Auto-walk stops if enemies are visible. Tap your character or Wait to pass one turn. Stairs prompt on entry; tap your current staircase tile to reopen the prompt.</p><p><strong>Escape:</strong> Toggle Sprint on to move up to two tiles per turn. Each turn while active costs 5 energy, unless you wait or prepare a technique. Sprint stays on until toggled off or energy runs out. Blocked movement costs nothing; a blocked second tile means you move just one tile. Sprint stops on stair tiles to avoid overshooting. Energy starts at 40 for the Armorer or 100 for the Alchemist. Camps and energy cells restore energy; there is no passive regeneration. Ironbacks seek and mine veins, and drop a little mineral on death. Spiders and Spitters attack the player unless reachable prey is nearby. Crawlers and Quillbacks defend grazing areas, become hostile for 24 turns when they witness trampling, and fight at close range. Wounded Crawlers may briefly regroup with allies. Ironbacks defend their veins. Guardians still defend their nests. A leaf indicates feeding; a crystal indicates mining.</p><p><strong>Fight:</strong> move toward an adjacent enemy to attack. Each action gives enemies a turn. Daggers strike once and claws twice per equipped weapon. Equip a ranged weapon in Pack, then tap a visible enemy within range to shoot without moving. Pistols use up to two rounds per turn; rifles share rounds and bows use arrows. Walls and intervening creatures block shots. Ranged enemies have a cyan diamond outline, distinct sprites and a crosshair icon. Base ranges are 3 tiles for pistols, 5 for bows and 7 for rifles. Aim extends bow reach by 2. Gold corner marks indicate clear firing tiles. Ranged enemies must approach to shoot; break line of sight to avoid them. On floor one, Venom spitters deal 2 and Quillbacks deal 4 base direct damage before armor, blocking and brood bonuses. Poison remains unchanged. <strong>Nests:</strong> stationary, destructible spawn points. Each attempts to hatch its species every 8, 7 or 6 turns (by depth) before reproductive suppression research, starting around the first interval, up to 7/9/11 living offspring per nest and 36/54/78 mobile creatures per floor. Crowded nests pause until space is available. Every 250, 225 or 200 local turns (by depth) the nest advances one brood tier: I–III, II–IV, and III–V on floors 1–3 respectively. Original monsters begin one tier below the local starting nest tier (minimum I). Higher tiers increase HP, damage and armor; tier VI has +65% HP, +4 damage and +2 armor. Existing monsters never grow stronger. Four out of every five successful hatches are hunters that roam across the floor; every fifth hatch is a guardian, up to 2/2/3 living guardians per nest. Guardians hatch one tier above their nest’s hunters, up to tier VI on floor 3. Nests are placed inside rooms. Guardians defend the entire chamber, rally near the nest when isolated, and never pursue into hallways. Hunters disperse from their nest chamber unless engaged with the player or nearby prey. If the guardian cap is reached, that hatch is a hunter instead. Destroy a nest to stop its spawning for the run; surviving guardians lose their nest duty. Existing offspring remain alive. Spiders and Spitters hunt Crawlers and Quillbacks; creatures defend themselves against rival attackers. Predators seek reachable prey up to 12 steps away when the player is absent, or four steps when the player is visible. Active nest guardians do not participate in these rival skirmishes. Rival attacks respect armor and clear firing lines; kills by creatures grant no gold or XP, but Ironbacks leave minerals. Fighting takes the creature’s action for that turn.</p><p><strong>Map:</strong> open the discovered terrain map at any time; the cyan circle shows your current position; tap explored tiles to place or remove manual markers. Zoom to place markers precisely. The game is paused while viewing it.</p><p><strong>Mine:</strong> tap an adjacent wall or use a direction button toward it. No mining toggle is needed. Only the Armorer can mine or open cracked walls. While sprinting, walls block movement instead of being mined. In the mines, blue veins yield iron and orange veins yield copper. In the city, white veins yield silver and turquoise veins yield mythril; ordinary bedrock cannot be mined. Cracked walls may reveal hidden chambers, caches or concealed monsters. Look for chipped stone beneath a fine fissure. Paired fissures mark a shortcut. Strike either end three times to open it. The map marks a shortcut once work begins. Shortcuts are optional, and every staircase is reachable without mining. Ore veins take three separate mining turns; older saves may also contain marked buried mineral pockets. Progress bars on ore show work completed. You may stop and resume later; no iron is awarded until the vein is finished. Every strike advances enemies and nests.</p><p><strong>Pack / Gear:</strong> choose a right hand and left hand. The Alchemist has a fixed left-hand scanner and uses one-handed melee weapons or pistols in the right hand; other gear can be collected for preservation. Two one-handed weapons of the same combat mode strike together; mixed melee/ranged weapons toggle freely with the HUD button (Q on keyboard). Shields occupy the left hand and add melee block chance (3 damage reduction). Both shields completely deflect 60% of incoming projectile attacks that are not evaded (up to 75% with shield bracing), including venom on a deflected shot. A projectile that gets through a shield deals ordinary armor-reduced damage without a second block roll. Existing poison is unaffected. Two-handed weapons clear the left hand. Two copies are needed to dual wield identical weapons. Each equipment change takes a turn. On Floor 1, step on the miners’ rack to equip one weapon. The Armorer can spend mined iron at safe camps even after resting. Tap Forge on camp to smith. Jobs cost energy and iron. Higher ranks also need copper. Tap Gear or hold Swap for the full equipment sheet, including armor, helmet, gauntlets, boots and two rings. Wearable armor pieces require CON; rings have no attribute requirement. Low health (30% or less) adds an amber map edge and HP warning; critical health (15% or less) adds a red edge. Use healing tonics in Pack or Use to restore 45% of maximum HP, capped at full health. Drinking costs one turn. Weapons have damage families: slashing excels against crawlers and spiders, crushing against beetles and nests, piercing against spitters and quillbacks. The Pack shows weapon performance against visible enemies of species that have been scanned four times. Melee weapons require Strength (STR), ranged weapons Dexterity (DEX), and armor Constitution (CON). You cannot equip gear until its requirement is met. Advanced equipment requires focused attribute investment; equipment familiarity reduces each requirement. Each new floor has 4–5 distinct weapons, 2 armor/shields and 3–4 accessories, plus rare secret-cache gear and Merchant offers. Weapons are iron, steel, silver or mythril; protective gear is leather or iron. Advanced material chances by floor are 20%, 40%, 60%. Small floor pools use randomized rounding; rings are separate. Steel weapons have higher damage and attribute requirements; armor material affects defense and requirements. Loot icons match the equipment sheet; consult the illustrated legend for silhouettes and material colors.</p><p><strong>Tactical supplies (Use):</strong> Each supply has a distinct icon in the legend. Throwables can reach four tiles with a clear path, and affect a 3 × 3 area limited by walls. Bombs can injure you; red targeting outlines warn of that risk. Flash charges stun creatures for one action. Antidotes cure poison and cells restore sprint energy. Using a supply consumes a turn.</p><p><strong>Trading:</strong> The Merchant offers three enhanced items. Choose one per floor by finishing an optional ad. Approach either trader and tap or press Enter. No turns or gold are spent. Skipping never costs a choice. Consumables stack to 10; full stacks leave items on the floor. Floor 1 contains 13–20 healing pickups, including two placed near early exploration routes when suitable tiles are available. Floors 2–3 contain 12–19. No tonic drops from kills.</p><p><strong>Skills:</strong> two points each level. Level 2 costs 150 XP, level 3 another 275 XP. Original floor monsters grant normal XP subject to the usual level-gap penalty. Spawned hunters have separate floor-wide kill counts for each brood tier, shared across all species and nests on the current floor. The first 10 kills of each tier grant 100% of that creature’s tier-adjusted XP, the next 10 grant 50%, the next 10 grant 20%, and further kills of that tier grant none. Hunter XP uses these rates instead of the player-level gap penalty. Stronger offspring unlock a new allowance; older hunters keep their original tier. There is no separate hunter XP cap. Only the first two guardians defeated per nest grant XP (75% of normal); destroying a nest grants 60 XP. Gold is scarcer: only the first ten spawned hunters per tier and first two guardians per nest yield gold. Original enemies and destroyed nests still award gold; ammo rewards are unchanged. Strength increases damage, Dexterity accuracy/evasion, Constitution health/blocking, Artifice mining yield.</p><p><strong>Extract:</strong> step onto the green entrance stairs and confirm extraction. Tap your tile to reopen the prompt. Find the amber stairs first to complete the survey. Descend as far as floor 9 or return early. Each floor retains its terrain, monsters, loot, merchants, XP allowances and map markers. Off-floor ecosystems pause. No health or energy is restored by stairs.</p><p><strong>Gold recovery:</strong> All gold, iron, copper, silver, mythril, cobalt, sulfur, samples and scan knowledge survive death and extraction. Your level and temporary attributes reset. At most ${goldCap()} G can be taken into a new expedition; the rest remains in the shelter for permanent upgrades.</p><p><strong>Gear preservation:</strong> Buy up to three ranks in General shelter (100 / 200 / 350 gold). Each rank allows you to choose one piece of gear when extracting safely or after death. Preserved gear returns in your next pack, not automatically equipped; attribute requirements still apply. Protection applies equally to death and extraction.</p><p><strong>Death:</strong> lose ore and unpreserved equipment. All expedition levels reset. No passive healing.</p><p class="notice">Labyrinth · Blood &amp; Iron v1.10 · Nine floors across the Forgotten Mines, Sunken City and Labyrinth.</p>`,'help');}
+function help(){openDialog('How to play',`<p>Pinch the board or tap Zoom to cycle between 1×, 1.5× and 2×. Zoom follows your character and costs no turns.</p><p><strong>Stone throwing:</strong> Tap Throw stone, then a highlighted tile within five steps. Unlimited stones activate hazards or distract creatures. A direct hit on a hostile creature provokes it to pursue you and attack for up to 16 turns (without dealing damage); guardians may leave their chamber while provoked. Amber ↓ stairs lead down and green ↑ stairs lead up. Each time you step onto stairs, arrive on another floor or resume on stairs, choose whether to travel or stay. Tap your character to reopen the choice. The green exit on your starting floor returns you to the shelter.</p><p><strong>City traps</strong> · Watch for red teeth on bridge planks, gear and keys. Gremlins ignore jaw traps and leave armed ones while marching and when killed. Throw a stone at an unoccupied trap to disarm it. A second stone resets it. Traps left by movement or death expire after 20 turns. Bridge traps stay disarmed until reset.</p><p> Floors 4 and 5 each have a separate stair key. Check the map for two command posts. Leaders send weaker recruits from their posts and through market tunnels. Killing a leader stops that faction’s reinforcements on this floor. On floors 4 and 5 one leader holds the key. On floor 6 the King heals his loyal guard every three turns. Walk over the dropped key to unlock the nearby landing stairs permanently for this expedition. If your companion stands on the stairs, tap the tile to swap places. Camps prompt you on entry. Tap adjacent NPCs to trade. Lanterns, deposits and pillars are walkable.</p><p><strong>Plant cover</strong> — The Alchemist and mobile creatures have a 50% chance to evade direct attacks in intact grass or crimson ferns. The Alchemist can hide and sprint through either plant. The Armorer tramples both. Fire destroys cover. Blasts, traps, poison and burning ground still cause damage.</p><p><strong>Pack and consumables:</strong> Potions provide timed effects, rune stones change positioning or terrain, and devices create tactical opportunities. Select a category in Pack or Use. Targeted items highlight valid tiles; cancel without spending them. The Equipment tab lists every piece you own.</p><p><strong>Order III · The Labyrinth</strong> · After the King falls, descend or use the beacon. Scan six Naga to unlock inverted venom for both brothers. On floor 9, Father’s treated stones are available even without the research. Use Venom at range up to five tiles. Stack four doses and retreat. The Serpent moves twice and warns before biting. Stillwater prevents poisoning and fume damage.</p><p><strong>Alchemist bonding:</strong> Scan a normal creature, tap it again, confirm Bond. Your companion fights in Assist mode, stays close in Follow mode, and can be directed to attack a sampled enemy. Tap its green outline or companion bar to manage it. Build the Silver scanner relay for Order 2 and Twin mythril cores for two companions. Heal individually with tonics or together at camp. Companions travel between floors but leave after extraction or death.</p><p><strong>Whole-number combat:</strong> HP, armor, damage, healing and penetration are rounded to the nearest whole point, with percentage chances displayed as whole percentages. Scaling rates and spawn timing retain their internal precision.</p><p><strong>Equipment progression:</strong> All looted gear with an attribute requirement needs two more points than before. Expedition-issued weapons remain usable at level one. Rings without requirements remain unrestricted. Leveling grants two permanent-for-this-run points; the Attributes screen lists nearby equipment unlocks from your pack.</p><p><strong>Monster difficulty:</strong> Elites have stronger attacks and more health than ordinary creatures. Look for their gold markings and plan a retreat before engaging.</p><p><strong>Djinn</strong> · Choose up to three of four wishes per floor. Each requires a separate optional ad. Magic ends on death or extraction. View bound pacts in your Pack.</p><p><strong>Invasive ants:</strong> Floor 2 introduces a worker colony near the descending stairs. Workers and soldiers are allied with each other and the Ant Queen, but attack both brothers and other species, including nests. They never hatch guardians. Floor 3 introduces soldier nests. Workers, soldiers, both kinds of ant nest and the Ant Queen share one Ants research track. Ant reproductive suppression reduces both kinds of nest production and the Ant Queen’s creation of new nests by 30%, 60% and 90% at ranks I–III. Ironbacks appear as scattered individuals, never in nests. Destroying a colony stops its hatches; surviving ants remain dangerous. Ants killed by rivals give no player XP or gold.</p><p><strong>Two brothers:</strong> Armorer mines and fights. Alchemist preserves grass, scans living creatures and nests for one species sample each; fallen creatures yield no samples. Tap the mode button on the HUD to switch between Scan and Melee or Shoot, depending on the equipped right-hand weapon. The Alchemist can equip one-handed melee weapons and pistols (including enhanced pistols); his left hand is reserved for the scanner. Scanner range 4, costs 5 energy (Intelligence reduces cost), one scan per individual. Bank samples when an expedition ends; species research upgrades cost samples only (3, 12, 36 per rank for standard research). Scan knowledge persists even on death. Both brothers gain damage, protection, hatch suppression and attack recovery from research. Unresearched creatures attack every turn. Nests hatch every 8/7/6 turns before research. Four scans unlock damage estimates for that species. Scanning Crawlers or Quillbacks irritates them, including elite herbivores. They investigate the scan location and retaliate. Spiders and Spitters prefer nearby reachable prey but otherwise hunt the player, briefly remembering the last seen position.</p><p><strong>Winding mines:</strong> New floors have a winding main tunnel with 15 irregularly spaced themed chambers, including branching dead ends and occasional cracked-wall shortcuts. The Ant Queen has an enlarged cavern. Three non-respawning elite minibosses with 50% higher maximum health, direct damage and armor than their ordinary brood tier, and double base XP and gold. They use special attacks slightly more often than normal creatures, and new floors place them at least 32 walking steps from the entrance and beyond 45% of the walking distance to the stairs where possible. Double gold stars and a gold border identify them. Original chamber elites are passive toward the player until attacked (including damaging hazards or combat supplies), or scanned if they are a Crawler or Quillback; they return home when pursuit ends. Each of the three original elites carries one fixed enhanced item. A worker or soldier ant that lands the killing blow on an elite inherits its gear and becomes an elite, retaining its caste, hostility, and existing injuries. A promoted ant can carry multiple inherited items but never stacks the stat bonus or creates extra gear. All floors roll +1 (65%), +2 (25%), +3 (8%), +4 (2%). Enhancement ranks add linearly: +1 = 1, +2 = 2, +3 = 3, +4 = 4. Legacy higher ranks remain valid but use linear bonuses. Weapons add this to base damage per strike; armor-bearing gear adds it to armor. Equipment without damage or armor adds the same number of percentage points to its existing positive evasion, block, accuracy or critical chance (including shield projectile deflection). Penetration, other secondary stats on damage/armor gear, requirements, attack count, range, permanent mastery and fixed passives are unchanged. Enhanced items show a gold frame and +rank. Shield projectile deflection is capped at 95%. Gear preservation keeps the exact enhancement. Miniboss XP has no level-gap penalty. The Ant Queen remains a distinct boss encounter on floor three, with shared Ants research benefits. New floor loot and population budgets are smaller; Floor 1 has 13–20 healing tonics, other floors 12–19. Two early Floor 1 tonics remain prioritized.</p><button class="full" data-act="legend">Illustrated icon legend</button><p><strong>Mine hazards:</strong> Use the Throw stone control (unlimited, five walking tiles) to shatter lanterns, prime deposits and supports, or reset/disarm traps. Orange warning tiles resolve after your next action. Dark oil slicks burn for five turns once ignited. Flames spread through grass and ferns. Red-edged flames damage anyone standing on them. A warning triangle marks fire beneath a creature or item. Aim a stone at a trap to toggle it. Creatures may investigate noise or avoid flames. The Ant Queen on Floor 3 can be killed normally. Once encountered, she generates alternating worker and soldier nests every three turns before research. Destroying nests and researching reproduction reduce the swarm; she can heal by devouring nearby ordinary ants (not promoted elites). Killing her stops new nest creation, but existing nests still hatch.</p><p><strong>Vegetation</strong> — Grass and crimson ferns block sight and shots. Crawlers eat ferns and Quillbacks eat green grass. Grazed plants grow back. Trampling clears them permanently. The Alchemist can research better vision through vegetation.</p><p><strong>Weapon mastery:</strong> permanent shelter upgrades are organized into General, Armorer and Alchemist trees. Armorer weapon and armor upgrades cost gold and substantial iron, with copper for advanced work; purchased ranks apply automatically. Leatherwork improves evasion and venom-resistant lining can prevent new poison. Chainmail reduces melee damage; plate improves all-purpose armor; shield bracing improves projectile deflection. Helmet padding reduces damage from collapsing supports and combustible deposits, gauntlets improve accuracy and melee crit, and boots reduce trap damage and eventually shorten immobilization. Only equipped eligible gear receives bonuses. The Alchemist unlocks silver smithing at 3 different Goblin Mage scans, mythril crafting at 12 and the mythril sword Goblin’s Bane at 24. Scans are cumulative. The Armorer collects silver and mythril from market caches and veins on floors 4–6. Defeat the Goblin King to open the floor 6 beacon. The number beside a creature shows its brood tier. The bar shows its health. Cyan diamond = ranged, gold border = guardian, ! = special windup; amber outline = attacked this turn. Same-species creatures can swap only away from active player combat; idle hunters disperse to lightly populated rooms. Defenders stay in their nest room. <strong>New combat:</strong> Hold the center button to learn your technique. Hold an enemy to inspect it without spending a turn. Swords parry and axes cleave, daggers/claws bleed; maces/hammers stagger; spears reach two tiles; shields may riposte after melee blocks. Red outlined ! tiles warn of next-turn specials. Move away or stagger the attacker. Two gold stars and a gold outline mark minibosses. Three distinct elite species inhabit separate rooms on every new floor. They have 50% higher maximum health, direct damage and armor, and double base XP and gold rewards; elite XP is not reduced by level difference. A promoted ant carries the original loot until defeated and is marked by the same double gold stars. They do not respawn. Single stars mark older elites. <strong>Mining hazards:</strong> attack cracked pillars or combustible deposits in melee or at range; deposits damage both sides in a 3 × 3 area and supports collapse directionally after a warning turn. Bombs also activate them. Oil ignites from bombs or nearby fire; traps hurt and immobilize whoever steps on them, then remain disarmed until reset. Lamp-oil bombs leave fire, corrosive charges weaken armor.</p><p><strong>Move:</strong> tap an adjacent tile or use arrow buttons / keyboard. Tap a revealed empty floor tile to walk there. Auto-walk stops if enemies are visible. Tap your character or Wait to pass one turn. Stairs prompt on entry; tap your current staircase tile to reopen the prompt.</p><p><strong>Escape:</strong> Toggle Sprint on to move up to two tiles per turn. Each turn while active costs 5 energy, unless you wait or prepare a technique. Sprint stays on until toggled off or energy runs out. Blocked movement costs nothing; a blocked second tile means you move just one tile. Sprint stops on stair tiles to avoid overshooting. Energy starts at 40 for the Armorer or 100 for the Alchemist. Camps and energy cells restore energy; there is no passive regeneration. Ironbacks seek and mine veins, and drop a little mineral on death. Spiders and Spitters attack the player unless reachable prey is nearby. Crawlers and Quillbacks defend grazing areas, become hostile for 24 turns when they witness trampling, and fight at close range. Wounded Crawlers may briefly regroup with allies. Ironbacks defend their veins. Guardians still defend their nests. A leaf indicates feeding; a crystal indicates mining.</p><p><strong>Fight:</strong> move toward an adjacent enemy to attack. Each action gives enemies a turn. Daggers strike once and claws twice per equipped weapon. Equip a ranged weapon in Pack, then tap a visible enemy within range to shoot without moving. Pistols use up to two rounds per turn; rifles share rounds and bows use arrows. Walls and intervening creatures block shots. Ranged enemies have a cyan diamond outline, distinct sprites and a crosshair icon. Base ranges are 3 tiles for pistols, 5 for bows and 7 for rifles. Aim extends bow reach by 2. Gold corner marks indicate clear firing tiles. Ranged enemies must approach to shoot; break line of sight to avoid them. On floor one, Venom spitters deal 2 and Quillbacks deal 4 base direct damage before armor, blocking and brood bonuses. Poison remains unchanged. <strong>Nests:</strong> stationary, destructible spawn points. Each attempts to hatch its species every 8, 7 or 6 turns (by depth) before reproductive suppression research, starting around the first interval, up to 7/9/11 living offspring per nest and 36/54/78 mobile creatures per floor. Crowded nests pause until space is available. Every 250, 225 or 200 local turns (by depth) the nest advances one brood tier: I–III, II–IV, and III–V on floors 1–3 respectively. Original monsters begin one tier below the local starting nest tier (minimum I). Higher tiers increase HP, damage and armor; tier VI has +65% HP, +4 damage and +2 armor. Existing monsters never grow stronger. Four out of every five successful hatches are hunters that roam across the floor; every fifth hatch is a guardian, up to 2/2/3 living guardians per nest. Guardians hatch one tier above their nest’s hunters, up to tier VI on floor 3. Nests are placed inside rooms. Guardians defend the entire chamber, rally near the nest when isolated, and never pursue into hallways. Hunters disperse from their nest chamber unless engaged with the player or nearby prey. If the guardian cap is reached, that hatch is a hunter instead. Destroy a nest to stop its spawning for the run; surviving guardians lose their nest duty. Existing offspring remain alive. Spiders and Spitters hunt Crawlers and Quillbacks; creatures defend themselves against rival attackers. Predators seek reachable prey up to 12 steps away when the player is absent, or four steps when the player is visible. Active nest guardians do not participate in these rival skirmishes. Rival attacks respect armor and clear firing lines; kills by creatures grant no gold or XP, but Ironbacks leave minerals. Fighting takes the creature’s action for that turn.</p><p><strong>Map:</strong> open the discovered terrain map at any time; the cyan circle shows your current position; tap explored tiles to place or remove manual markers. Zoom to place markers precisely. The game is paused while viewing it.</p><p><strong>Mine:</strong> tap an adjacent wall or use a direction button toward it. No mining toggle is needed. Only the Armorer can mine or open cracked walls. While sprinting, walls block movement instead of being mined. In the mines, blue veins yield iron and orange veins yield copper. In the city, white veins yield silver and turquoise veins yield mythril; ordinary bedrock cannot be mined. Cracked walls may reveal hidden chambers, caches or concealed monsters. Look for chipped stone beneath a fine fissure. Paired fissures mark a shortcut. Strike either end three times to open it. The map marks a shortcut once work begins. Shortcuts are optional, and every staircase is reachable without mining. Ore veins take three separate mining turns; older saves may also contain marked buried mineral pockets. Progress bars on ore show work completed. You may stop and resume later; no iron is awarded until the vein is finished. Every strike advances enemies and nests.</p><p><strong>Pack / Gear:</strong> choose a right hand and left hand. The Alchemist has a fixed left-hand scanner and uses one-handed melee weapons or pistols in the right hand; other gear can be collected for preservation. Two one-handed weapons of the same combat mode strike together; mixed melee/ranged weapons toggle freely with the HUD button (Q on keyboard). Shields occupy the left hand and add melee block chance (3 damage reduction). Both shields completely deflect 60% of incoming projectile attacks that are not evaded (up to 75% with shield bracing), including venom on a deflected shot. A projectile that gets through a shield deals ordinary armor-reduced damage without a second block roll. Existing poison is unaffected. Two-handed weapons clear the left hand. Two copies are needed to dual wield identical weapons. Each equipment change takes a turn. On Floor 1, step on the miners’ rack to equip one weapon. The Armorer can spend mined iron at safe camps even after resting. Tap Forge on camp to smith. Jobs cost energy and iron. Higher ranks also need copper. Tap Gear or hold Swap for the full equipment sheet, including armor, helmet, gauntlets, boots and two rings. Wearable armor pieces require CON; rings have no attribute requirement. Low health (30% or less) adds an amber map edge and HP warning; critical health (15% or less) adds a red edge. Use healing tonics in Pack or Use to restore 45% of maximum HP, capped at full health. Drinking costs one turn. Weapons have damage families: slashing excels against crawlers and spiders, crushing against beetles and nests, piercing against spitters and quillbacks. The Pack shows weapon performance against visible enemies of species that have been scanned four times. Melee weapons require Strength (STR), ranged weapons Dexterity (DEX), and armor Constitution (CON). You cannot equip gear until its requirement is met. Advanced equipment requires focused attribute investment; equipment familiarity reduces each requirement. Each new floor has 4–5 distinct weapons, 2 armor/shields and 3–4 accessories, plus rare secret-cache gear and Merchant offers. Weapons are iron, steel, silver or mythril; protective gear is leather or iron. Advanced material chances by floor are 20%, 40%, 60%. Small floor pools use randomized rounding; rings are separate. Steel weapons have higher damage and attribute requirements; armor material affects defense and requirements. Loot icons match the equipment sheet; consult the illustrated legend for silhouettes and material colors.</p><p><strong>Tactical supplies (Use):</strong> Each supply has a distinct icon in the legend. Throwables can reach four tiles with a clear path, and affect a 3 × 3 area limited by walls. Bombs can injure you; red targeting outlines warn of that risk. Flash charges stun creatures for one action. Antidotes cure poison and cells restore sprint energy. Using a supply consumes a turn.</p><p><strong>Trading:</strong> The Merchant offers three enhanced items. Choose one per floor by finishing an optional ad. Approach either trader and tap or press Enter. No turns or gold are spent. Skipping never costs a choice. Consumables stack to 10; full stacks leave items on the floor. Floor 1 contains 13–20 healing pickups, including two placed near early exploration routes when suitable tiles are available. Floors 2–3 contain 12–19. No tonic drops from kills.</p><p><strong>Skills:</strong> two points each level. Level 2 costs 150 XP, level 3 another 275 XP. Original floor monsters grant normal XP subject to the usual level-gap penalty. Spawned hunters have separate floor-wide kill counts for each brood tier, shared across all species and nests on the current floor. The first 10 kills of each tier grant 100% of that creature’s tier-adjusted XP, the next 10 grant 50%, the next 10 grant 20%, and further kills of that tier grant none. Hunter XP uses these rates instead of the player-level gap penalty. Stronger offspring unlock a new allowance; older hunters keep their original tier. There is no separate hunter XP cap. Only the first two guardians defeated per nest grant XP (75% of normal); destroying a nest grants 60 XP. Gold is scarcer: only the first ten spawned hunters per tier and first two guardians per nest yield gold. Original enemies and destroyed nests still award gold; ammo rewards are unchanged. Strength increases damage, Dexterity accuracy/evasion, Constitution health/blocking, Artifice mining yield.</p><p><strong>Extract:</strong> step onto the green entrance stairs and confirm extraction. Tap your tile to reopen the prompt. Find the amber stairs first to complete the survey. Descend as far as floor 9 or return early. Each floor retains its terrain, monsters, loot, merchants, XP allowances and map markers. Off-floor ecosystems pause. No health or energy is restored by stairs.</p><p><strong>Gold recovery:</strong> All gold, iron, copper, silver, mythril, cobalt, sulfur, samples and scan knowledge survive death and extraction. Your level and temporary attributes reset. At most ${goldCap()} G can be taken into a new expedition; the rest remains in the shelter for permanent upgrades.</p><p><strong>Gear preservation:</strong> Buy up to three ranks in General shelter (100 / 200 / 350 gold). Each rank allows you to choose one piece of gear when extracting safely or after death. Preserved gear returns in your next pack, not automatically equipped; attribute requirements still apply. Protection applies equally to death and extraction.</p><p><strong>Death:</strong> lose ore and unpreserved equipment. All expedition levels reset. No passive healing.</p><p class="notice">Labyrinth · Blood &amp; Iron v1.10.2 · Nine floors across the Forgotten Mines, Sunken City and Labyrinth.</p>`,'help');}
 function gearSummary(){let p=g.p,ids=activeWeapons(),w=activeWeapon(),targets=g.enemies.filter(e=>e.hp>0&&!e.tamed&&unitVisible(e)),samples=[...new Map(targets.filter(knownDamage).map(e=>[e.type+':'+(e.type==='nest'?e.species:'')+':'+(e.broodStage||0)+':'+!!e.guardian,e])).values()].slice(0,5);let vs=samples.map(e=>`${enemyStats(e).name}${e.broodStage?' T'+(e.broodStage+1):''}: ${roundHP(ids.reduce((sum,id)=>{let {w,damage}=weaponInfo(id);return sum+hitDamage(e,w,damage)*w.hits;},0))}`).join(' · ');return `<div class="listitem"><div><strong>Right: ${itemName(p.weapon)}</strong><p>Left: ${isAlchemist(p)?'Specimen scanner':p.offhand?itemName(p.offhand):weapons[p.weapon].hands===2?'Occupied by two-handed weapon':'Empty'}</p><p>${isAlchemist(p)?(p.scanMode?'Scan active · Weapon: '+alchemistWeaponMode(p):alchemistWeaponMode(p)):p.combatMode==='ranged'?'Ranged':'Melee'} · ${ids.reduce((n,id)=>n+weapons[id].hits,0)} strikes/action${shieldBonus()?` · +${Math.round(shieldBonus()*100)}% melee block · ${Math.round(projectileBlockChance()*100)}% projectile deflect`:''}</p>${vs?`<p class="gold">Combined vs: ${vs}</p>`:''}</div>${p.offhand?'<button class="small" data-slot="off" data-gear="none">Clear left</button>':''}</div>`;}
 function weaponList(){let p=g.p;let targets=g.enemies.filter(e=>e.hp>0&&!e.tamed&&unitVisible(e));let samples=[...new Map(targets.filter(knownDamage).map(e=>[e.type+':'+(e.type==='nest'?e.species:'')+':'+(e.broodStage||0)+':'+!!e.guardian,e])).values()].slice(0,5);return gearSummary()+[...new Set(p.weapons)].map(id=>{let {w,under,damage,accuracy,crit}=weaponInfo(id);let preview=samples.map(e=>{let raw=roundHP(hitDamage(e,w,damage)*w.hits);let m=affinity(e,w);return `${enemyStats(e).name}${e.broodStage?' T'+(e.broodStage+1):''}: ${raw}${m>1?' ↑':m<1?' ↓':''}`;}).join(' · ');return `<div class="listitem"><div><strong>${itemTitle(id,w.name+" ×"+ownedCount(id))}</strong><p>${w.hands}H · ${tactics101[family101(w)][0]}${w.range?" · Range "+w.range:""} · ${familyNames[w.family]} · ${w.hits} × ${damage} damage · ${Math.round(accuracy*100)}% hit · ${reqText(w)}${under?` · Need +${under} ${reqAttr(w).toUpperCase()}`:''}${weaponPen(w)?' · '+weaponPen(w)+' penetration':''} · ${Math.round(crit*100)}% crit${w.range?' · '+p.ammo[w.ammo]+' '+ammoNames[w.ammo]:''}</p>${w.passive?`<p>${weaponPassiveText(w)}</p>`:''}${forgeRank(w)?`<p class="gold">${w.forge.name} · Rank ${forgeRank(w)}</p>`:''}${preview?`<p class="gold">Vs: ${preview}</p>`:''}</div><div style="display:grid;gap:4px"><button class="small" data-slot="main" data-gear="${id}" ${canEquip(id,'main')?'':'disabled'}>${p.weapon===id?'Right ✓':isAlchemist(p)&&w.hands!==1?'2H locked':'Right'}</button>${w.hands===1&&!isAlchemist(p)?`<button class="small" data-slot="off" data-gear="${id}" ${canEquip(id,'off')?'':'disabled'}>${p.offhand===id?'Left ✓':'Left'}</button>`:''}</div></div>`;}).join('')+`<h3 class="section">Shields</h3>${p.shields.length?p.shields.map(id=>{let sh=shields[id];return `<div class="listitem"><div><strong>${itemTitle(id,sh.name)}</strong><p>+${Math.round((sh.block+armorMastery(id,'block'))*100)}% melee block chance · ${Math.round((shieldDeflect(id))*100)}% projectile deflect · 25% melee riposte after block · ${reqText(sh)}</p></div>${isAlchemist(p)?'<span class="muted mini">Scanner fixed</span>':`<button class="small" data-slot="off" data-gear="${id}" ${canEquip(id,'off')?'':'disabled'}>${p.offhand===id?'Left ✓':'Left'}</button>`}</div>`;}).join(''):'<p class="muted">No shields collected.</p>'}`;}
 const sheetLabels={helmet:'Helmet',body:'Body armor',main:'Right hand',off:'Left hand',gauntlets:'Gauntlets',boots:'Boots',ring1:'Ring 1',ring2:'Ring 2'};
@@ -5000,7 +5285,7 @@ if(dialog==='character'&&['armorer','alchemist'].includes(d.character)){departCh
  return;
 }if(d.act==='beacon'&&dialog==='stairs'&&g&&[6,9].includes(g.floor)&&g.bossDefeated&&same(g.p,g.stairs)){if(preserveCapacity()>0&&preservationCandidates().length)extractionMenu();else finish(true);return;}if(d.act==='extract'&&dialog==='extract'&&g&&(g.floor===(g.p.deepStart?7:g.p.cityStart?4:1)&&same(g.p,g.entrance)||[6,9].includes(g.floor)&&g.bossDefeated&&same(g.p,g.stairs)))finish(true);if(d.act==='heal'&&g&&g.p.tonic&&g.p.hp<g.p.maxHp){drink92();}if(d.gear&&g){changeGear(d.gear,d.slot);return;}if(d.armor&&g&&g.p.armors.includes(d.armor)&&g.p.armor!==d.armor&&!shortfall(armors[d.armor])){g.p.armor=d.armor;log('Equipped '+armors[d.armor].name+'.');closeDialog();tick();}if(d.attr&&g&&g.p.points>0&&attrs.some(a=>a[0]===d.attr)){g.p.points--;g.p.attrs[d.attr]++;if(d.attr==='con'){g.p.maxHp+=8;g.p.hp+=8;}log('Increased '+attrs.find(a=>a[0]===d.attr)[1]+'.');save();render();skills();}};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(aim){cancelAim();return;}if(dialog)closeDialog();else if(view==='game'){$('pause').click();}return;}if(view!=='game'||dialog)return;let keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(keys[e.key]){e.preventDefault();step(...keys[e.key]);}else if(e.key==='r')$('sprint').click();else if(e.key==='m')showFloorMap();else if(e.key==='u')useMenu();else if(e.key==='i'){if(aim)cancelAim();pack();}else if(e.key==='q')toggleCombat();else if(e.key==='k')skills();else if(e.key==='e'||e.key==='t')toggleStoneAim();else if(e.key==='Enter'){if(!promptLocation()&&nearbyNpc())tradeMenu(nearbyNpc());}else if(e.key===' '){e.preventDefault();$('wait').click();}});
-$('exportSave').onclick=()=>{save();let blob=new Blob([JSON.stringify(profile)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='labyrinth-v1.10-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};$('importSave').onclick=()=>$('saveFile').click();$('saveFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=migrateForge(JSON.parse(await f.text()));if(data.version!==1||!Number.isFinite(data.bank)||!Number.isFinite(data.iron)||!data.up||!upgrades.every(u=>Number.isInteger(data.up[u.id])&&data.up[u.id]>=0&&data.up[u.id]<=u.max)||data.active&&(!validMap(data.active.map)||!data.active.p||Object.values(data.active.otherFloors||{}).some(f=>!validMap(f.map))))throw Error('Invalid save');if(!confirm('Replace your current progress with this save?'))return;profile=data;g=data.active;if(g){initExploration(g);updateFov();}save();showShelter();if(g&&g.p.hp<=0)finish(false);}catch(err){openDialog('Cannot import save','<p>This file is not a compatible v0.01–v1.10 save.</p>');}finally{e.target.value='';}};
+$('exportSave').onclick=()=>{save();let blob=new Blob([JSON.stringify(profile)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='labyrinth-v1.10.2-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};$('importSave').onclick=()=>$('saveFile').click();$('saveFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=migrateForge(JSON.parse(await f.text()));if(data.version!==1||!Number.isFinite(data.bank)||!Number.isFinite(data.iron)||!data.up||!upgrades.every(u=>Number.isInteger(data.up[u.id])&&data.up[u.id]>=0&&data.up[u.id]<=u.max)||data.active&&(!validMap(data.active.map)||!data.active.p||Object.values(data.active.otherFloors||{}).some(f=>!validMap(f.map))))throw Error('Invalid save');if(!confirm('Replace your current progress with this save?'))return;profile=data;g=data.active;if(g){initExploration(g);updateFov();}save();showShelter();if(g&&g.p.hp<=0)finish(false);}catch(err){openDialog('Cannot import save','<p>This file is not a compatible v0.01–v1.10.2 save.</p>');}finally{e.target.value='';}};
 const icon92=(i,label='',badge='')=>'<i aria-hidden="true" class="art92" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></i>'+(label?'<span class="caption92">'+label+'</span>':'')+(badge!==''?'<b>'+badge+'</b>':'');
 const escape92=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function button92(id,i,name,label='',badge=''){
