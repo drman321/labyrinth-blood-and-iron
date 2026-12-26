@@ -1,6 +1,6 @@
 # Labyrinth: Blood & Iron
 
-**v1.14 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
+**v1.14.1 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
 
 Two brothers descend into the Labyrinth in search of their father. The Armorer mines ore and forges equipment. The Alchemist scans creatures, researches their weaknesses and bonds with allies. Both brothers benefit from the discoveries you bring back to the shelter.
 
@@ -9,11 +9,20 @@ Two brothers descend into the Labyrinth in search of their father. The Armorer m
 1. Back up your progress with **Help, saves & settings → Export save** in the shelter.
 2. Extract the ZIP. Upload `index.html` and `README.md` to the same directory as the existing game. Keep the filenames unchanged.
 3. Leave the existing `sw.js`, web manifest and app icons in place. This update contains only the game and development notes. It does not include the offline installation files for a new site.
-4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.14** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
+4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.14.1** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
 
 Progress is stored in the browser. Opening a downloaded copy or switching browsers can show a different save. Use **Import save** to restore an exported backup.
 
 ## Development notes
+
+### v1.14.1 — Market experience and equipment
+
+- Floors 4 and 5 now reward regular kills with at least 90 XP, elites with at least 180 and commanders with at least 300. Each newly captured market grants 150 XP once.
+- City recruits have their own XP schedule per floor. Kills 1–25 pay 80 each, 26–60 pay 50, 61–80 pay 20 and later kills pay zero. See Skills for progress. Level thresholds and mine rewards are unchanged.
+- Each of the nine markets gets an extra weapon and defensive item where reachable space permits. Look near the landing for reinforced leather and a steel short sword for the Armorer or a steel pistol for the Alchemist. Normal equipment requirements apply.
+- Credited kills of ordinary goblin and gremlin troops have an 18% equipment chance, with a guaranteed drop by the fifth qualifying kill since the last drop. Weapon and defensive drops alternate, up to 12 per floor. Elite rewards stay separate. Check for mines before collecting.
+- Existing markets are stocked once on load. Prior kills and already captured markets do not award retroactive XP.
+- In scripted Floor 4 reward tests both level 5 characters reached level 6 after 21 recruits and level 7 after another 34 regular goblins. Actual results depend on the enemies faced and objectives captured.
 
 ### v1.14 — The Siege of the Sunken City
 
