@@ -1,6 +1,6 @@
 # Labyrinth: Blood & Iron
 
-**v1.13.2 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
+**v1.14 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
 
 Two brothers descend into the Labyrinth in search of their father. The Armorer mines ore and forges equipment. The Alchemist scans creatures, researches their weaknesses and bonds with allies. Both brothers benefit from the discoveries you bring back to the shelter.
 
@@ -9,11 +9,40 @@ Two brothers descend into the Labyrinth in search of their father. The Armorer m
 1. Back up your progress with **Help, saves & settings → Export save** in the shelter.
 2. Extract the ZIP. Upload `index.html` and `README.md` to the same directory as the existing game. Keep the filenames unchanged.
 3. Leave the existing `sw.js`, web manifest and app icons in place. This update contains only the game and development notes. It does not include the offline installation files for a new site.
-4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.13.2** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
+4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.14** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
 
 Progress is stored in the browser. Opening a downloaded copy or switching browsers can show a different save. Use **Import save** to restore an exported backup.
 
 ## Development notes
+
+### v1.14 — The Siege of the Sunken City
+
+The nine markets on each of Floors 4 and 5 are now objectives. Their flags power local guns. The stair key still comes from a faction leader. Taking markets is optional.
+
+- Floor 4 pairs piercing ballistas with repeaters and mortars. Floor 5 adds chain lightning and incendiary launchers. The Archmage’s four personal coils remain separate and answer to him until he dies.
+- Floor 6 has heavy ballistas facing the lower gate. Without gremlins they hold fire until overridden. Individual hacks work here. There are no market flags in the stronghold.
+- Each market attempts four gun placements and roughly fifteen barricade tiles. Structures occupy real space. The generator rejects placements that would sever a walking route. Arrows into cover strike it. Tap a structure for more options. Blast bombs also damage structures near the impact.
+- Blue guns target gremlins. Orange guns target goblins. Both factions at the flag suspend local fire. Gold guns target both armies. Turrets do not deliberately target either brother. Crossfire, burning ground and exploding mines can still kill you.
+- Orange outlines warn of incoming fire one turn ahead. Mortars and flasks cover up to 3×3 tiles. Move out before taking another action. Gold outlines show friendly fire lanes. Shots cycle every three to five turns when targets are available.
+- Tap a visible turret as the Alchemist and choose Scan turret. Each machine counts once per expedition. In Scan mode a cyan pip identifies unscanned machines. Scans persist through death. Inspecting costs no turn. Scanning, hacking, repairing and striking each take a turn.
+
+| Turret scans | Permanent discovery |
+| --- | --- |
+| 3 | Read cooldowns and tap Show firing range for a one-turn preview |
+| 6 | Disable a gun for ten turns, costing 3 energy |
+| 12 | Override one gun for 5 energy and unlock the Workshop device |
+| 20 | Tap a market flag to capture it for 8 energy |
+| 30 | Friendly guns deal 25% more damage |
+
+Overrides and disruption require line of sight within three steps. A captured flag turns gold on the map and transfers all surviving guns, cuts off local reinforcements and supplies one tonic and one bomb up to capacity. Existing soldiers can still enter. Enemies next to captured guns damage them every third turn. Control lasts for the expedition.
+
+**Workshop.** Grenadier’s belt costs 10 silver and 150 gold for three more starting bombs. Blast plating costs 15 silver for 25% less explosive damage. Siege hammer costs 20 silver for double Armorer structural damage. Demolition charges cost 25 silver and unlock a 5×5 barricade breach for one bomb. Override device costs 30 silver and 3 mythril after 12 turret scans and lets the Armorer use researched overrides. Field repair kit costs 20 silver and 5 mythril to unlock adjacent repairs for 3 energy.
+
+**Laboratory.** At 5 gremlin scans both brothers start with two additional incendiary flasks. At 10, blast bombs gain 50% raw damage against armored targets. At 15, Stone can detonate any visible proximity mine. Ten goblin scans grant 20% more weapon damage against faction troops standing next to an ally.
+
+**Health.** The bar turns orange at 35% and red at 20%. The tonic slot highlights when stocked. Damage at or below 15% stops automatic travel and sprint. At 10% the border pulses unless reduced motion is requested. Healing stays manual.
+
+**Save compatibility.** The update adds defenses to existing city maps when loaded, preserving the active character, equipment, research and visited floors. Back up the save before updating. This release keeps the existing test promos and includes no live advertising integration.
 
 ### v1.13.2 — Expedition selection
 
