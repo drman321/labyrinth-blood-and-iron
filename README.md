@@ -1,19 +1,35 @@
 # Labyrinth: Blood & Iron
 
-**v1.15.1 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
+**v1.15.3 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
 
 Two brothers descend into the Labyrinth in search of their father. The Armorer mines ore and forges equipment. The Alchemist scans creatures, researches their weaknesses and bonds with allies. Both brothers benefit from the discoveries you bring back to the shelter.
 
 ## Updating the existing GitHub Pages site
 
 1. Back up your progress with **Help, saves & settings → Export save** in the shelter.
-2. Extract the ZIP. Upload `index.html` and `README.md` to the same directory as the existing game. Keep the filenames unchanged.
+2. Download index.html directly and replace the current index.html in the same GitHub Pages directory. Check the filename if your phone adds a number. README.md is optional and contains the development history.
 3. Leave the existing `sw.js`, web manifest and app icons in place. This update contains only the game and development notes. It does not include the offline installation files for a new site.
-4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.15.1** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
+4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.15.3** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
 
 Progress is stored in the browser. Opening a downloaded copy or switching browsers can show a different save. Use **Import save** to restore an exported backup.
 
 ## Development notes
+
+### v1.15.3 — Market defense
+
+- Override every surviving gun in a market to capture it automatically. At least one gun must remain. The existing shared device is required to hack guns. The 12-scan direct flag capture remains available as a shortcut.
+- Captured guns prioritize attackers near the player or a friendly turret. They share target information during a volley to reduce wasted shots. Direct-fire guns follow moving targets within range and line of sight. Mortars and launchers keep their marked impact zones.
+- Securing a market cuts local reinforcements and shortens gun cooldowns by one turn. At 18 lifetime turret scans the Alchemist gets another turn off friendly cooldowns. The minimum interval is two turns.
+- Friendly guns recover 2 durability every other turn if no hostile is within five steps. Ordinary melee enemies four or five steps away no longer prevent resting inside a secured market. Nearby attackers, ranged threats and dangerous terrain can still interrupt rest.
+- Active expeditions retain their saves. Previously overridden markets are checked on the next city combat turn. No new purchases are required.
+
+### v1.15.2 — Holding the market
+
+These improvements come with existing bonding and override abilities. No new purchases or scans are required.
+
+- Bonded goblins, scouts, mages and gremlins join fully healed at 2.5 times their base maximum HP, up from 1.5 times. They gain 3 armor and take half damage from hazards, including fire, flasks, explosives and troll smashes, rounded up. Direct strikes still use armor. Other companion species retain their previous stats.
+- A turret’s first capture, individually or via a market flag, restores it to 90 durability. Barricades and uncaptured guns are unchanged. A troll strike now costs a reinforced turret 33 durability and splash from a player bomb costs 6. Adjacent attackers inflict 3 damage every third turn instead of 5. Fire and fumes do not directly damage structures.
+- Market capture never refills an already reinforced gun. Existing friendly guns get the upgrade once when their floor loads. Surviving bonded troops in older saves retain roughly the same health percentage. Backup and installation instructions are above.
 
 ### v1.15.1 — Shared engineering and lifetime research
 
