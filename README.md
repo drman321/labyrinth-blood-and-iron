@@ -1,6 +1,6 @@
 # Labyrinth: Blood & Iron
 
-**v1.14.1 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
+**v1.15.1 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
 
 Two brothers descend into the Labyrinth in search of their father. The Armorer mines ore and forges equipment. The Alchemist scans creatures, researches their weaknesses and bonds with allies. Both brothers benefit from the discoveries you bring back to the shelter.
 
@@ -9,11 +9,47 @@ Two brothers descend into the Labyrinth in search of their father. The Armorer m
 1. Back up your progress with **Help, saves & settings → Export save** in the shelter.
 2. Extract the ZIP. Upload `index.html` and `README.md` to the same directory as the existing game. Keep the filenames unchanged.
 3. Leave the existing `sw.js`, web manifest and app icons in place. This update contains only the game and development notes. It does not include the offline installation files for a new site.
-4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.14.1** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
+4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.15.1** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
 
 Progress is stored in the browser. Opening a downloaded copy or switching browsers can show a different save. Use **Import save** to restore an exported backup.
 
 ## Development notes
+
+### v1.15.1 — Shared engineering and lifetime research
+
+**Shared override device.** The Alchemist can disable guns at three turret scans. Six distinct turret scans unlock the blueprint. In the Sunken City shelter, spend 15 silver under Shared engineering to build the device once. Both brothers can then override a turret within three steps for 5 energy. With the device and 12 scans either brother can capture a flag for 8 energy. Personal storm coils remain linked to the Archmage.
+
+**Scanner upgrades.** Scan eight goblins or gremlins in any combination, then build the silver scanner relay for 20 silver. In Scan mode tap an eligible regular Order 2 creature to scan it, then tap it again to bond. After reaching Floor 5, add twin mythril cores for 12 mythril to keep two companions. The relay is required. Elites and bosses remain ineligible.
+
+**Optional long-term goals.** Scan 30 different Ironbacks to gain +1 defense or 30 different vault trolls to regenerate 1 HP every four turns. Each reward activates once for both brothers on all floors. Check the Mines laboratory or the Sunken City shelter, or see both counters in Pack → Resources. These species no longer grant spendable samples, damage estimates or ordinary research bonuses. Mine equipment projects previously tied to Ironback scans retain their mineral costs without the scan gate.
+
+**Existing saves.** Lifetime scans and paid upgrades carry over. A previously purchased device still requires six lifetime scans but never another payment. Previously purchased twin cores include the relay. Players who only unlocked bonding through scans now need to build the relay. Retired species research ranks no longer apply. Old sample balances remain in the save and are excluded from spendable totals. Earlier release notes describe historical rules.
+
+### v1.15 — Sunken City specialization
+
+**Shelter.** The city chapter groups the main goals by brother, with one shared research reward. Existing projects, specimen spending and one-run forge orders are in Other projects and research. Completed purchases remain active. Old prices and scan requirements in earlier development notes are historical.
+
+**Alchemist**
+
+- Scan eight goblins or gremlins in any combination for Field bonding. Scan an eligible regular creature and tap it again in Scan mode to bond. Elite troops and bosses cannot be turned. A previously built silver relay still grants this ability. After reaching Floor 5, twin cores cost 12 mythril for a second companion.
+- Tap a freestanding gun and choose Scan turret. Each distinct machine counts once per expedition. At 3 scans, inspect its firing range or disable it for ten turns. At 6, override a gun. At 12, capture a market by tapping its flag. Prior scans carry over. Scan results and gun panels show the next step.
+- Disabling, overriding and capturing take one action within three steps and cost 3, 5 and 8 energy respectively.
+
+**Armorer**
+
+- Build the override device for 15 silver. Tap a gun or flag within three steps and spend 5 or 8 energy respectively. No Alchemist research required.
+- Reach Floor 5 to build the permanent mythril arsenal for 18 silver and 8 mythril. Starting on Floor 5 each expedition, the Armorer receives a mythril siege axe and pressure rifle in the pack, 4 extra damage with mythril weapons and 3 extra armor. Equipment requirements still apply.
+
+**Shared research.** Scan 30 different vault trolls across expeditions to restore 1 HP every four floor turns on either brother, capped at maximum health. There are three trolls on each of Floors 4 and 5, so a full survey of both floors can earn six scans per expedition.
+
+**Battlefields**
+
+- Floor 4 has wider command posts on newly generated maps. Commanders have dedicated guns that target intruders while the commander lives. Override individual guns or capture the local flag to turn them. Orange warnings precede each shot.
+- Floor 5 adds two capturable lightning guns near the Archmage alongside his personal storm coils. Tap a coil to check its status. Defeating the Archmage shuts the coils down. The Potion Master can open fuel lines to ignite clusters of oil after a one-turn warning. Barrels and lanterns give the player ways to strike first.
+- Vault trolls have 60% more maximum health. Entering a den or injuring a troll can start a pursuit outside its room. Enraged trolls can move twice, smash structures, trigger hazards and telegraph an area attack.
+- Floor 6 has up to 30 guns and twelve elite defenders on new maps. Sentries face the lower gate until alerted. Some guards remain eligible for bonding. Newly promoted defenders do not add extra elite loot rolls.
+
+**Compatibility.** Active maps receive a one-time defense update without regenerating their layout. Old command posts retain their original footprint. Back up the browser save before updating. This release keeps the v1.14.1 experience and loot rules.
 
 ### v1.14.1 — Market experience and equipment
 
