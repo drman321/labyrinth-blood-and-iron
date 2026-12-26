@@ -1,6 +1,6 @@
 # Labyrinth: Blood & Iron
 
-**v1.15.3 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
+**v1.15.4 · Nine playable floors** · [Play on GitHub Pages](https://drman321.github.io/labyrinth-blood-and-iron/)
 
 Two brothers descend into the Labyrinth in search of their father. The Armorer mines ore and forges equipment. The Alchemist scans creatures, researches their weaknesses and bonds with allies. Both brothers benefit from the discoveries you bring back to the shelter.
 
@@ -9,11 +9,25 @@ Two brothers descend into the Labyrinth in search of their father. The Armorer m
 1. Back up your progress with **Help, saves & settings → Export save** in the shelter.
 2. Download index.html directly and replace the current index.html in the same GitHub Pages directory. Check the filename if your phone adds a number. README.md is optional and contains the development history.
 3. Leave the existing `sw.js`, web manifest and app icons in place. This update contains only the game and development notes. It does not include the offline installation files for a new site.
-4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.15.3** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
+4. Commit the changes. After GitHub Pages publishes, open the usual game link and check for **v1.15.4** in the shelter. If an older build appears, close the game tabs and reopen online before clearing any browser data.
 
 Progress is stored in the browser. Opening a downloaded copy or switching browsers can show a different save. Use **Import save** to restore an exported backup.
 
 ## Development notes
+
+### v1.15.4 — Weapon smithing
+
+Safe camps spend carried ore. The following prices apply per step to either equipped weapon.
+
+| Weapon | +1 | +2 | +3 |
+|---|---|---|---|
+| Iron | 12 iron | 24 iron | 48 iron |
+| Steel | 12 iron + 1 copper | 24 iron + 2 copper | 48 iron + 4 copper |
+| Silver | 4 silver | 8 silver | 16 silver |
+| Mythril | 4 silver + 2 mythril | 8 silver + 4 mythril | 16 silver + 8 mythril |
+
+Energy remains 8, 12 and 16 per step. Other camp jobs retain their prices.
+The shelter Workshop uses stored ore. Silver orders cost 16 silver. The mythril axe and rifle each cost 12 silver and 6 mythril. Goblin’s Bane costs 24 silver and 12 mythril. Research requirements and existing orders carry over.
 
 ### v1.15.3 — Market defense
 
